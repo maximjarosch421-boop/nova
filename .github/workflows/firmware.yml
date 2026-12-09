@@ -1,0 +1,46 @@
+name: Firmware prüfen
+
+# Baut die Firmware mit dem aktuellen ESP32-Core (4.x) und dem älteren 3.3.x,
+# damit Fehler auffallen, bevor du sie in der Arduino-IDE hochlädst.
+# Es wird KEINE .bin veröffentlicht – deine PIN gehört nur in deine eigene Kopie.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/firmware.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        core: ['4.0.0', '3.3.13']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: ESP32-Core ${{ matrix.core }} installieren
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@${{ matrix.core }}
+
+      - name: Kompilieren (mit Test-PIN)
+        run: |
+          mkdir -p NOVA_Firmware && cp firmware/NOVA_Firmware.ino NOVA_Firmware/
+          arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs \
+            --build-property "compiler.cpp.extra_flags=-DNOVA_PIN=482915" \
+            --warnings default NOVA_Firmware
+
+      - name: Ohne PIN muss es abbrechen
+        run: |
+          if arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs NOVA_Firmware 2>err.txt; then
+            echo "Fehler: Firmware ließ sich ohne PIN bauen"; exit 1
+          fi
+          grep -q "NOVA_PIN" err.txt && echo "OK – ohne PIN kommt die richtige Meldung"
