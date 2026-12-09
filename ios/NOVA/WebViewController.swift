@@ -46,6 +46,8 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         web.scrollView.backgroundColor = web.backgroundColor
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.bounces = false
+        web.scrollView.minimumZoomScale = 1
+        web.scrollView.maximumZoomScale = 1
         web.allowsBackForwardNavigationGestures = false
         web.navigationDelegate = self
         web.uiDelegate = self
@@ -85,6 +87,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { pushInsets(force: true) }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         pushInsets(force: true)
+        webView.scrollView.pinchGestureRecognizer?.isEnabled = false   // kein Zoomen
         if let m = pendingMode {
             pendingMode = nil
             webView.evaluateJavaScript("window.novaShortcut&&window.novaShortcut(\(m))", completionHandler: nil)
