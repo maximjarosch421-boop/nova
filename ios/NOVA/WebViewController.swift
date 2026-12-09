@@ -69,7 +69,22 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
             web.evaluateJavaScript("window.novaShortcut&&window.novaShortcut(\(m))", completionHandler: nil)
         } else { pendingMode = m }
     }
+    // Uhrzeit/Akku oben und Home-Balken unten freihalten: Abstände an die Seite geben,
+    // weil env(safe-area-inset-*) in der App-Hülle 0 liefern kann.
+    private var lastInsets = UIEdgeInsets(top: -1, left: 0, bottom: 0, right: 0)
+    private func pushInsets(force: Bool = false) {
+        let i = view.safeAreaInsets
+        guard force || i != lastInsets else { return }
+        lastInsets = i
+        let js = "document.documentElement.style.setProperty('--sat','\(Int(i.top))px');document.documentElement.style.setProperty('--sab','\(Int(i.bottom))px');"
+        web?.evaluateJavaScript(js, completionHandler: nil)
+    }
+    override func viewSafeAreaInsetsDidChange() { super.viewSafeAreaInsetsDidChange(); pushInsets() }
+    override func viewDidLayoutSubviews() { super.viewDidLayoutSubviews(); pushInsets() }
+
+    func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) { pushInsets(force: true) }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        pushInsets(force: true)
         if let m = pendingMode {
             pendingMode = nil
             webView.evaluateJavaScript("window.novaShortcut&&window.novaShortcut(\(m))", completionHandler: nil)
