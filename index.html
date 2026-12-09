@@ -302,102 +302,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .lnk:first-child{border-top:0}.lnk button{margin-left:auto;height:34px;padding:0 12px;border-radius:10px;background:var(--card2);border:1.5px solid var(--line);color:var(--yel);font-weight:700;font-size:12px}
 </style>
 <section class="view" id="v-set">
-  <div class="sec">Sicherheit</div>
-  <div class="card list">
-    <div class="row"><i class="ti ti-hand-stop"></i>Bremslicht<input type="checkbox" class="sw" id="sBrake"></div>
-    <div class="row"><i class="ti ti-arrow-curve-right"></i>Blinker aus nach Kurve<input type="checkbox" class="sw" id="sTurn"></div>
-    <div class="row"><i class="ti ti-clock"></i>Blinker aus nach 20 s<input type="checkbox" class="sw" id="a"></div>
-    <div class="row"><i class="ti ti-shield-lock"></i>Diebstahlalarm<input type="checkbox" class="sw" id="sArm"></div>
-    <div class="row"><i class="ti ti-car-crash"></i>Sturzerkennung<input type="checkbox" class="sw" id="sCrash"></div>
-    <div class="row"><i class="ti ti-temperature"></i>Wärmeschutz<input type="checkbox" class="sw" id="sHeat"></div>
-    <div class="row"><i class="ti ti-temperature-plus"></i>Dimmen ab<input type="range" class="rs" id="heatLim" min="45" max="80" step="1"><span class="rv" id="heatV">65 °C</span></div>
-    <div class="hint">Bremslicht, Kurve und Alarm brauchen den Bewegungssensor MPU6050. Der Alarm wird 10 s nach dem Einschalten scharf und funktioniert nur, solange der ESP32 Strom hat.</div>
-  </div>
-
-  <div class="sec">Fahren</div>
-  <div class="card list">
-    <div class="row"><i class="ti ti-road"></i>Straßenmodus<input type="checkbox" class="sw" id="sStreet"></div>
-    <div class="row"><i class="ti ti-gauge"></i>Ab Tempo<input type="range" class="rs" id="streetKmh" min="3" max="15" step="1"><span class="rv" id="streetV">6 km/h</span></div>
-    <div class="row"><i class="ti ti-adjustments"></i>Beim Fahren<select class="sel" id="streetHow"><option value="blink">nur Blinker + Bremse</option><option value="off">alle Lichter aus</option></select></div>
-    <div class="hint">Erkennt die Fahrt über das GPS vom Handy (GPS-Tacho muss an sein). Effekte sind dann gesperrt.</div>
-  </div>
-
-  <div class="sec">Automatik</div>
-  <div class="card list">
-    <div class="row"><i class="ti ti-sunset-2"></i>Licht ab Sonnenuntergang<input type="checkbox" class="sw" id="sSun"></div>
-    <div class="row"><i class="ti ti-bulb"></i>Welches Licht<select class="sel" id="sunMode"><option value="8">Alle an</option><option value="9">Vorne an</option><option value="10">Hinten an</option></select></div>
-    <div class="row"><i class="ti ti-clock-edit"></i>Versatz<input type="range" class="rs" id="sunOff" min="-30" max="60" step="5"><span class="rv" id="sunV">0 min</span></div>
-    <div class="sensor" id="sunInfo">–</div>
-    <div class="row"><i class="ti ti-maximize"></i>Vollbild beim Start<input type="checkbox" class="sw" id="sFs"></div>
-    <div class="row"><i class="ti ti-bluetooth-connected"></i>Automatisch verbinden<input type="checkbox" class="sw" id="sAutoC"></div>
-    <div class="row"><i class="ti ti-player-play"></i>Nach dem Verbinden<select class="sel" id="startMode"><option value="-1">nichts</option></select></div>
-    <div class="row"><i class="ti ti-zzz"></i>Schlafmodus<input type="checkbox" class="sw" id="sSleep"></div>
-    <div class="row"><i class="ti ti-hourglass"></i>Schlafen nach<input type="range" class="rs" id="sleepMin" min="2" max="60" step="1"><span class="rv" id="sleepV">10 min</span></div>
-    <div class="hint">Schlafmodus: Ist die App getrennt, sind die Lichter aus und bewegt sich nichts, schaltet NOVA den 12-V-Wandler ab und schläft. Eine Bewegung am Roller weckt es wieder (braucht MPU6050 mit INT an GPIO 33). „Automatisch verbinden“ klappt nur, wenn Bluefy das unterstützt – sonst einmal auf „Verbinden“ tippen.</div>
-  </div>
-
-  <div class="sec">Akku</div>
-  <div class="card list">
-    <div class="row"><i class="ti ti-battery-exclamation"></i>Warnen ab<input type="range" class="rs" id="lowPct" min="5" max="40" step="1"><span class="rv" id="lowV">15 %</span></div>
-    <div class="row"><i class="ti ti-bulb"></i>Bei Warnung Lichter blinken<input type="checkbox" class="sw" id="sLowFl"></div>
-    <div class="row"><i class="ti ti-route"></i>Reichweite pro 1 %<span class="val" id="kmPctV">–</span></div>
-    <div class="hint">Die Reichweite lernt die App aus deinen Fahrten (Distanz geteilt durch verbrauchte Prozent). Bis dahin wird mit 0,45 km pro % geschätzt.</div>
-  </div>
-
-  <div class="sec">Musik</div>
-  <div class="card list">
-    <div class="row"><i class="ti ti-microphone"></i>Empfindlichkeit<input type="range" class="rs" id="musSens" min="10" max="100" step="5"><span class="rv" id="musV">60 %</span></div>
-    <div class="row"><i class="ti ti-wave-square"></i>Stil<select class="sel" id="musStyle"><option value="0">Alle pulsieren</option><option value="1">Vorne / hinten</option><option value="2">Links / rechts</option><option value="3">Im Kreis</option></select></div>
-  </div>
-
-  <div class="sec">Messungen & Parkplatz</div>
-  <div class="card list">
-    <div class="row"><i class="ti ti-chart-arcs"></i>Live-Messwerte<input type="checkbox" class="sw" id="sLive"></div>
-    <div class="row"><i class="ti ti-parking"></i>Parkplatz merken beim Trennen<input type="checkbox" class="sw" id="sPark"></div>
-    <div class="hint">Schräglage und G-Kraft kommen vom MPU6050 und brauchen beide Kalibrierschritte. 0–25 km/h misst das GPS – das ist nur ungefähr genau.</div>
-  </div>
-
-  <div class="sec">Kurzbefehle</div>
-  <div class="card list">
-    <div class="hint" style="margin-top:14px">Jeder Link öffnet NOVA und schaltet den Modus nach dem Verbinden. In der Kurzbefehle-App: Aktion „URL öffnen“ mit dem Link, dann „Zum Home-Bildschirm“ oder per Siri starten. Damit es in Bluefy statt Safari aufgeht, den Link in Bluefy als Lesezeichen speichern oder Bluefys eigenes URL-Schema verwenden.</div>
-    <div id="links"></div>
-  </div>
-
-  <div class="sec">Bewegungssensor</div>
-  <div class="card list">
-    <div class="row"><i class="ti ti-cpu"></i>MPU6050<span class="val" id="mpuSt">–</span></div>
-    <div class="row"><i class="ti ti-compass"></i>Kalibrierung<span class="val" id="calSt">–</span></div>
-    <div class="btnrow"><button class="btn" id="cal1">1 · Stillstand</button><button class="btn" id="cal2">2 · Schieben</button></div>
-    <div class="sensor">Roller gerade hinstellen und „Stillstand“ drücken. Danach „Schieben“ drücken und den Roller innerhalb von 3 s kräftig ein Stück nach vorne schieben.</div>
-  </div>
-
-  <div class="sec">Animationen</div>
-  <div class="card list">
-    <div class="row"><i class="ti ti-hand-move"></i>Begrüßung beim Verbinden<input type="checkbox" class="sw" id="sWel"></div>
-    <div class="row"><i class="ti ti-moon"></i>Abschied beim Trennen<input type="checkbox" class="sw" id="sBye"></div>
-  </div>
-
-  <div class="sec">Tacho & Fahrten</div>
-  <div class="card list">
-    <div class="row"><i class="ti ti-map-pin"></i>GPS-Tacho<input type="checkbox" class="sw" id="sGps"></div>
-    <div class="hint">Nutzt das GPS deines iPhones für Geschwindigkeit und Fahrtstatistik. Das Handy muss dafür in der Halterung mitfahren.</div>
-    <div id="trips"></div>
-    <div class="btnrow"><button class="btn r" id="tripsClear">Verlauf löschen</button></div>
-  </div>
-
-  <div class="sec">Firmware</div>
-  <div class="card list">
-    <div class="row"><i class="ti ti-info-circle"></i>Version<span class="val" id="fwv">–</span></div>
-    <div class="btnrow"><label class="btn file"><i class="ti ti-file-upload"></i><span id="fwName">.bin wählen</span><input type="file" id="fwFile" accept=".bin,application/octet-stream"></label><button class="btn y" id="fwGo" disabled>Update starten</button></div>
-    <div class="fwbar"><div id="fwBar"></div></div>
-    <div class="sensor" id="fwMsg">In der Arduino-IDE: Sketch → Kompilierte Binärdatei exportieren. Roller während des Updates nicht ausschalten.</div>
-  </div>
-
-  <div class="sec">Verbindung</div>
-  <div class="card list">
-    <div class="row"><i class="ti ti-bluetooth"></i>Gerät<span class="val">JoyorS5-Licht</span></div>
-    <div class="row"><i class="ti ti-plug-connected"></i>Status<span class="val" id="st2">Getrennt</span></div>
-  </div>
+<div class="card scard"><div class="ctitle">Sicherheit</div><div class="srow"><div class="ico"><i class="ti ti-hand-stop"></i></div><div class="stx"><b>Bremslicht</b><small>Leuchtet hinten auf, wenn der Bewegungssensor ein Bremsen erkennt.</small></div><div class="srt"><input type="checkbox" class="sw" id="sBrake"></div></div><div class="srow"><div class="ico"><i class="ti ti-arrow-curve-right"></i></div><div class="stx"><b>Blinker aus nach Kurve</b><small>Schaltet den Blinker ab, sobald du die Kurve gefahren bist.</small></div><div class="srt"><input type="checkbox" class="sw" id="sTurn"></div></div><div class="srow"><div class="ico"><i class="ti ti-clock"></i></div><div class="stx"><b>Blinker aus nach 20 s</b><small>Falls du das Ausschalten vergisst.</small></div><div class="srt"><input type="checkbox" class="sw" id="a"></div></div><div class="srow"><div class="ico"><i class="ti ti-shield-lock"></i></div><div class="stx"><b>Diebstahlalarm</b><small>Blinkt 30 s, wenn der Roller bewegt wird. Wird 10 s nach dem Einschalten scharf.</small></div><div class="srt"><input type="checkbox" class="sw" id="sArm"></div></div><div class="srow"><div class="ico"><i class="ti ti-car-crash"></i></div><div class="stx"><b>Sturzerkennung</b><small>Kippt der Roller um, geht der Warnblinker an und das Handy meldet sich.</small></div><div class="srt"><input type="checkbox" class="sw" id="sCrash"></div></div><div class="srow"><div class="ico"><i class="ti ti-temperature"></i></div><div class="stx"><b>Wärmeschutz</b><small>Dimmt die Lichter, wenn es im Gehäuse zu heiß wird.</small></div><div class="srt"><input type="checkbox" class="sw" id="sHeat"></div></div><div class="srow"><div class="ico"><i class="ti ti-temperature-plus"></i></div><div class="stx"><b>Dimmen ab</b><input type="range" id="heatLim" min="45" max="80" step="1"></div><div class="srt"><span class="rv" id="heatV">65 °C</span></div></div></div>
+<div class="card scard"><div class="ctitle">Fahren</div><div class="srow"><div class="ico"><i class="ti ti-road"></i></div><div class="stx"><b>Straßenmodus</b><small>Erkennt die Fahrt per GPS vom Handy und sperrt dann Effekte.</small></div><div class="srt"><input type="checkbox" class="sw" id="sStreet"></div></div><div class="srow"><div class="ico"><i class="ti ti-gauge"></i></div><div class="stx"><b>Ab Tempo</b><input type="range" id="streetKmh" min="3" max="15" step="1"></div><div class="srt"><span class="rv" id="streetV">6 km/h</span></div></div><div class="srow"><div class="ico"><i class="ti ti-adjustments"></i></div><div class="stx"><b>Beim Fahren</b></div><div class="srt"><select class="sel" id="streetHow"><option value="blink">nur Blinker</option><option value="off">alles aus</option></select><i class="ti ti-chevron-right chev"></i></div></div></div>
+<div class="card scard"><div class="ctitle">Automatik</div><div class="srow"><div class="ico"><i class="ti ti-sunset-2"></i></div><div class="stx"><b>Licht ab Sonnenuntergang</b><small id="sunInfo"></small></div><div class="srt"><input type="checkbox" class="sw" id="sSun"></div></div><div class="srow"><div class="ico"><i class="ti ti-bulb"></i></div><div class="stx"><b>Welches Licht</b></div><div class="srt"><select class="sel" id="sunMode"><option value="8">Alle an</option><option value="9">Vorne an</option><option value="10">Hinten an</option></select><i class="ti ti-chevron-right chev"></i></div></div><div class="srow"><div class="ico"><i class="ti ti-clock-edit"></i></div><div class="stx"><b>Versatz</b><input type="range" id="sunOff" min="-30" max="60" step="5"></div><div class="srt"><span class="rv" id="sunV">0 min</span></div></div><div class="srow"><div class="ico"><i class="ti ti-zzz"></i></div><div class="stx"><b>Schlafmodus</b><small>Ist alles aus und steht der Roller still, schaltet NOVA ab. Bewegung weckt es wieder.</small></div><div class="srt"><input type="checkbox" class="sw" id="sSleep"></div></div><div class="srow"><div class="ico"><i class="ti ti-hourglass"></i></div><div class="stx"><b>Schlafen nach</b><input type="range" id="sleepMin" min="2" max="60" step="1"></div><div class="srt"><span class="rv" id="sleepV">10 min</span></div></div></div>
+<div class="card scard"><div class="ctitle">App</div><div class="srow"><div class="ico"><i class="ti ti-maximize"></i></div><div class="stx"><b>Vollbild beim Start</b><small>Blendet die Bluefy-Leisten beim ersten Antippen aus.</small></div><div class="srt"><input type="checkbox" class="sw" id="sFs"></div></div><div class="srow"><div class="ico"><i class="ti ti-bluetooth-connected"></i></div><div class="stx"><b>Automatisch verbinden</b><small>Klappt nur, wenn Bluefy das unterstützt.</small></div><div class="srt"><input type="checkbox" class="sw" id="sAutoC"></div></div><div class="srow"><div class="ico"><i class="ti ti-player-play"></i></div><div class="stx"><b>Nach dem Verbinden</b></div><div class="srt"><select class="sel" id="startMode"><option value="-1">nichts</option></select><i class="ti ti-chevron-right chev"></i></div></div><div class="srow"><div class="ico"><i class="ti ti-hand-move"></i></div><div class="stx"><b>Begrüßung</b><small>Kleine Lichtshow beim Verbinden.</small></div><div class="srt"><input type="checkbox" class="sw" id="sWel"></div></div><div class="srow"><div class="ico"><i class="ti ti-moon"></i></div><div class="stx"><b>Abschied</b><small>Lichter dimmen beim Trennen langsam aus.</small></div><div class="srt"><input type="checkbox" class="sw" id="sBye"></div></div></div>
+<div class="card scard"><div class="ctitle">Akku</div><div class="srow"><div class="ico"><i class="ti ti-battery-exclamation"></i></div><div class="stx"><b>Warnen ab</b><input type="range" id="lowPct" min="5" max="40" step="1"></div><div class="srt"><span class="rv" id="lowV">15 %</span></div></div><div class="srow"><div class="ico"><i class="ti ti-bulb"></i></div><div class="stx"><b>Lichter blinken bei Warnung</b><small>Kurzes Blinken, wenn der Akku fast leer ist.</small></div><div class="srt"><input type="checkbox" class="sw" id="sLowFl"></div></div><div class="srow"><div class="ico"><i class="ti ti-route"></i></div><div class="stx"><b>Reichweite pro 1 %</b><small>Lernt die App aus deinen Fahrten.</small></div><div class="srt"><span class="rv" id="kmPctV">–</span></div></div></div>
+<div class="card scard"><div class="ctitle">Musik</div><div class="srow"><div class="ico"><i class="ti ti-microphone"></i></div><div class="stx"><b>Empfindlichkeit</b><input type="range" id="musSens" min="10" max="100" step="5"></div><div class="srt"><span class="rv" id="musV">60 %</span></div></div><div class="srow"><div class="ico"><i class="ti ti-wave-square"></i></div><div class="stx"><b>Stil</b></div><div class="srt"><select class="sel" id="musStyle"><option value="0">Alle pulsieren</option><option value="1">Vorne / hinten</option><option value="2">Links / rechts</option><option value="3">Im Kreis</option></select><i class="ti ti-chevron-right chev"></i></div></div></div>
+<div class="card scard"><div class="ctitle">Tacho & Messungen</div><div class="srow"><div class="ico"><i class="ti ti-map-pin"></i></div><div class="stx"><b>GPS-Tacho</b><small>Geschwindigkeit und Fahrten über das GPS vom iPhone.</small></div><div class="srt"><input type="checkbox" class="sw" id="sGps"></div></div><div class="srow"><div class="ico"><i class="ti ti-chart-arcs"></i></div><div class="stx"><b>Live-Messwerte</b><small>Schräglage und G-Kraft vom Bewegungssensor.</small></div><div class="srt"><input type="checkbox" class="sw" id="sLive"></div></div><div class="srow"><div class="ico"><i class="ti ti-parking"></i></div><div class="stx"><b>Parkplatz merken</b><small>Speichert den Standort beim Trennen.</small></div><div class="srt"><input type="checkbox" class="sw" id="sPark"></div></div><div id="trips"></div><div class="btnrow"><button class="btn r" id="tripsClear">Verlauf löschen</button></div></div>
+<div class="card scard"><div class="ctitle">Bewegungssensor</div><div class="srow"><div class="ico"><i class="ti ti-cpu"></i></div><div class="stx"><b>MPU6050</b></div><div class="srt"><span class="rv" id="mpuSt">–</span></div></div><div class="srow"><div class="ico"><i class="ti ti-compass"></i></div><div class="stx"><b>Kalibrierung</b><small>Roller gerade hinstellen, „Stillstand“ drücken. Dann „Schieben“ und den Roller innerhalb von 3 s nach vorne schieben.</small></div><div class="srt"><span class="rv" id="calSt">–</span></div></div><div class="btnrow"><button class="btn" id="cal1">1 · Stillstand</button><button class="btn" id="cal2">2 · Schieben</button></div></div>
+<div class="card scard"><div class="ctitle">Kurzbefehle</div><div class="srow"><div class="ico"><i class="ti ti-link"></i></div><div class="stx"><b>Links für Siri & Home-Bildschirm</b><small>Jeder Link öffnet NOVA und schaltet den Modus nach dem Verbinden. In der Kurzbefehle-App mit „URL öffnen“ benutzen.</small></div></div><div id="links"></div></div>
+<div class="card scard"><div class="ctitle">Firmware</div><div class="srow"><div class="ico"><i class="ti ti-info-circle"></i></div><div class="stx"><b>Version</b></div><div class="srt"><span class="rv" id="fwv">–</span></div></div><div class="btnrow"><label class="btn file"><i class="ti ti-file-upload"></i><span id="fwName">.bin wählen</span><input type="file" id="fwFile" accept=".bin,application/octet-stream"></label><button class="btn y" id="fwGo" disabled>Update starten</button></div><div class="fwbar"><div id="fwBar"></div></div><div class="sensor" id="fwMsg">In der Arduino-IDE: Sketch → Kompilierte Binärdatei exportieren. Roller während des Updates nicht ausschalten.</div></div>
+<div class="card scard"><div class="ctitle">Verbindung</div><div class="srow"><div class="ico"><i class="ti ti-bluetooth"></i></div><div class="stx"><b>Gerät</b></div><div class="srt"><span class="rv" id="devN">JoyorS5-Licht</span></div></div><div class="srow"><div class="ico"><i class="ti ti-plug-connected"></i></div><div class="stx"><b>Status</b></div><div class="srt"><span class="rv" id="st2">Getrennt</span></div></div></div>
 </section>
 
 <!-- ================= EFFEKT-EDITOR ================= -->
@@ -561,7 +476,7 @@ function render(){
   $('heatV').textContent=$('heatLim').value+' °C';$('sleepV').textContent=$('sleepMin').value+' min';
   $('stChip').classList.toggle('on',street);$('musBtn').classList.toggle('on',musOn);
   // Reichweite
-  const kp=kmPerPct();$('kmPctV').textContent=kp.toFixed(2).replace('.',',')+' km'+(kp===0.45?' (Schätzung)':'');
+  const kp=kmPerPct();$('kmPctV').textContent=kp.toFixed(2).replace('.',',')+' km';
   if(S.v>1){const p=batPct();$('range').innerHTML='≈'+Math.round(p*kp)+'<small>km</small>';
     if(p<=cfg.lowPct&&!lowWarned&&(cmd||demo)){lowWarned=true;$('lowTxt').textContent='Noch '+p+' % – etwa '+Math.round(p*kp)+' km.';$('lowBox').classList.add('on');
       if(navigator.vibrate)navigator.vibrate([200,100,200]);if(cfg.lowFlash&&S.mode===0)send('m14')}
@@ -1066,6 +981,27 @@ h1{font-size:21px!important}#logo{width:26px!important;height:26px!important;bor
 .tabbar button span{font:500 10px Inter,sans-serif;letter-spacing:0}
 .tabbar button.act{color:var(--yel)}
 body{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+</style>
+
+<style>
+/* ===== Einstellungen im Listen-Stil ===== */
+#v-set .sec{display:none}
+.scard{padding:16px 16px 8px!important;border-radius:22px!important;margin-bottom:14px!important}
+.ctitle{font-size:18px;font-weight:600;letter-spacing:-.02em;margin:2px 0 6px}
+.srow{display:flex;gap:14px;align-items:flex-start;padding:11px 0}
+.ico{flex:none;width:40px;height:40px;border-radius:12px;background:rgba(76,141,255,.14);color:var(--yel);display:grid;place-items:center;font-size:20px}
+.stx{flex:1;min-width:0;padding-top:1px}
+.stx b{display:block;font-weight:500;font-size:15.5px;color:#fff;line-height:1.3}
+.stx small{display:block;color:#8a8f99;font-size:13px;line-height:1.4;margin-top:3px}
+.stx input[type=range]{display:block;width:100%;margin-top:12px}
+.srt{flex:none;display:flex;align-items:center;gap:2px;min-height:40px;max-width:46%}
+.srt .rv{color:#8a8f99;font-weight:500;font-size:14px;min-width:0}
+.srt .sel{color:#8a8f99;max-width:none;padding:0;height:auto;text-align:right;-webkit-appearance:none;appearance:none;font-size:14px}
+.chev{color:#55575e;font-size:18px}
+.scard .btnrow{padding:6px 0 10px}
+.scard #trips{margin-top:4px}
+.scard .sensor{padding:0 0 10px}
+.scard .lnk{padding:10px 0 10px 54px;font-size:14px}
 </style>
 </body>
 </html>
