@@ -553,8 +553,10 @@ async function readState(){try{apply(JSON.parse(dec.decode(await staC.readValue(
 let reading=false,again=false;
 async function onNotify(){ if(reading){again=true;return} reading=true;do{again=false;await readState()}while(again);reading=false }
 async function connect(){
-  try{dev=await BT.requestDevice({filters:[{services:[SVC]}]});await link()}
-  catch(e){setConn(false);$('gmsg').textContent=e.name==='NotFoundError'?'Kein Gerät ausgewählt.':'Verbindung fehlgeschlagen. Ist der Roller an?'}
+  dev=null;
+  try{dev=await BT.requestDevice({acceptAllDevices:true,optionalServices:[SVC]});$('gmsg').textContent='Verbinde mit '+(dev.name||'Gerät')+' …';await link()}
+  catch(e){setConn(false);try{if(dev&&dev.gatt.connected)dev.gatt.disconnect()}catch(_){}
+    $('gmsg').textContent=e.name==='NotFoundError'&&!dev?'Kein Gerät ausgewählt.':(e.name==='NotFoundError'||/service/i.test(e.message)?'Das ist kein NOVA-Gerät. Wähle „JoyorS5-Licht“.':'Verbindung fehlgeschlagen. Ist der Roller an?')}
 }
 async function autoConnect(){
   try{if(!cfg.autoConn||!BT||!BT.getDevices)return;const ds=await BT.getDevices();if(!ds.length)return;
