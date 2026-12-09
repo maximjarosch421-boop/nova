@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src 'none'; connect-src 'none'; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https://tile.openstreetmap.org; media-src 'none'; connect-src 'self'; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -445,12 +445,105 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
 #hello .dots i{border-radius:2px}
 .eqz i{border-radius:1px}
 .rip{border-radius:0}
+/* ---------- Neue Bausteine ---------- */
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.act2{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px;border-radius:12px;background:var(--c2);border:1px solid var(--line);font-size:12px;font-weight:500;color:var(--mut);position:relative;overflow:hidden}
+.act2 .ic{font-size:22px;color:var(--ink)}
+.act2.on{background:var(--blue2);border-color:var(--blue3);color:#fff}.act2.on .ic{color:var(--blue)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.tool{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:13px;border-radius:12px;background:var(--c1);border:1px solid var(--line);text-align:left;position:relative;overflow:hidden}
+.tool .ic{font-size:22px;color:var(--blue)}.tool b{font-size:13px;font-weight:600;line-height:1.2}
+.prof{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}.prof::-webkit-scrollbar{display:none}
+.pf{flex:none;display:flex;align-items:center;gap:8px;height:42px;padding:0 14px;border-radius:10px;background:var(--c2);border:1px solid var(--line);font-size:13.5px;font-weight:600;position:relative}
+.pf .ic{font-size:17px;color:var(--blue)}.pf.on{background:var(--blue);border-color:transparent;color:#fff}.pf.on .ic{color:#fff}
+.pf.add{border-style:dashed;color:var(--mut);font-weight:500}
+.pf .x{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:5px;background:#fff;color:#000;font-size:14px;display:none;place-items:center;font-weight:700}
+.editing .pf .x{display:grid}
+.shb{padding-bottom:20px}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}
+.chip2{height:44px;min-width:64px;padding:0 14px;border-radius:10px;background:var(--c2);border:1px solid var(--line);font-weight:600;font-size:14px}
+.chip2.on{background:var(--blue);color:#fff;border-color:transparent}
+.bigval{font:300 64px/1 var(--disp);letter-spacing:-.05em;text-align:center;margin:10px 0 4px}
+.bigval small{font-size:18px;color:var(--mut);margin-left:4px}
+.center{text-align:center}.mut{color:var(--mut)}.small{font-size:12.5px}
+.chart{width:100%;height:120px;display:block}
+.mapc{position:relative;width:100%;height:300px;border-radius:12px;overflow:hidden;background:#0d0f12;border:1px solid var(--line);touch-action:none}
+.mapc canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mapc canvas.tl{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.35)}
+.mapc .att{position:absolute;right:6px;bottom:4px;font-size:9.5px;color:#9aa0aa;background:rgba(0,0,0,.55);padding:1px 5px;border-radius:3px}
+.mapc .zb{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.mapc .zb button{width:34px;height:34px;border-radius:8px;background:rgba(20,22,25,.9);border:1px solid var(--line2);font-size:18px;color:#fff}
+.legend2{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--mut);margin:8px 2px}
+.legend2 i{flex:1;height:5px;border-radius:2px;background:linear-gradient(90deg,#1f3c78,#4c8dff,#fff)}
+.seg{display:flex;background:var(--c2);border-radius:10px;padding:3px;gap:3px;margin:10px 0}
+.seg button{flex:1;height:34px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--c3);color:#fff}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bdg{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:10.5px;color:var(--dim);padding:10px 2px;border-radius:10px;background:var(--c2)}
+.bdg .ic{font-size:24px;color:var(--dim)}
+.bdg.got{color:var(--ink);background:var(--blue2)}.bdg.got .ic{color:var(--blue)}
+.rec2{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;font-size:14px}
+.rec2+.rec2{border-top:1px solid var(--line)}.rec2 b{font:500 17px var(--disp)}.rec2 span{color:var(--mut)}
+.mt{padding:11px 0}.mt+.mt{border-top:1px solid var(--line)}
+.mt .h{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:500}.mt .h small{margin-left:auto;color:var(--mut);font-size:12.5px}
+.mt .track{margin:8px 0 0}.mt.due .track div{background:#fff}.mt.due .h small{color:#fff;font-weight:600}
+.mt button{margin-left:8px;height:30px;padding:0 10px;border-radius:8px;background:var(--c2);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--blue)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kv div{background:var(--c2);border-radius:8px;padding:8px}.kv small{display:block;font-size:10.5px;color:var(--dim)}.kv b{font:500 14px var(--disp)}
+.outs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.outs button{height:64px;border-radius:10px;background:var(--c2);border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--mut);position:relative;overflow:hidden}
+.outs button i.bar{position:absolute;left:0;bottom:0;height:3px;background:var(--blue);width:0}
+.outs button.lit{background:#ff7a00;color:#000}
+.log{font:12px ui-monospace,Menlo,monospace;color:var(--mut);line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.wstep{display:flex;gap:6px;margin:4px 0 14px}.wstep i{flex:1;height:4px;border-radius:2px;background:var(--c3)}.wstep i.on{background:var(--blue)}
+.wq{font:600 22px/1.2 var(--disp);letter-spacing:-.02em;margin:6px 0 6px}
+.pick4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.pick4 button{height:64px;border-radius:12px;background:var(--c2);border:1px solid var(--line);font-weight:600;font-size:14px}
+.pick4 button.f{color:#ffb066}.pick4 button.r{color:#ff8a7e}
+.pick4 button:disabled{opacity:.3}
+.num2{width:100%;height:56px;border-radius:10px;background:var(--c1);border:1px solid var(--line);color:#fff;padding:0 16px;font:500 22px var(--disp);outline:none;user-select:text;-webkit-user-select:text}
+.slot{display:flex;align-items:center;gap:10px;padding:10px 0}.slot+.slot{border-top:1px solid var(--line)}
+.slot .n{width:28px;height:28px;border-radius:7px;background:var(--c3);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mut);flex:none}
+.slot .si{flex:1;min-width:0}.slot b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.slot small{color:var(--mut);font-size:12px}
+.slot button{width:36px;height:36px;border-radius:8px;background:var(--c2);display:grid;place-items:center;font-size:16px;color:var(--mut);flex:none}
+.slot.empty2 b{color:var(--dim);font-weight:500}
+#count{position:fixed;inset:0;z-index:80;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center}
+#count.on{display:flex}
+#count b{font:200 min(60vw,320px)/1 var(--disp);letter-spacing:-.06em}
+#count b.pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.2)}
+#count small{color:var(--mut);font-size:15px;margin-top:10px}
+#count button{position:absolute;bottom:calc(30px + max(env(safe-area-inset-bottom),var(--sab,0px)));height:46px;padding:0 22px;border-radius:10px;background:var(--c2);font-weight:600}
+.rlights{display:flex;gap:14px;justify-content:center;margin:20px 0}
+.rlights i{width:54px;height:54px;border-radius:10px;background:#1b1e22;border:1px solid var(--line);transition:background .05s,box-shadow .05s}
+.rlights i.on{background:#ff4a3a;box-shadow:0 0 30px #ff4a3a}
+.rlights.go i{background:#000;box-shadow:none}
+.res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.res div{background:var(--c2);border-radius:10px;padding:12px;text-align:center}.res small{display:block;color:var(--dim);font-size:11px}.res b{font:500 22px var(--disp)}
+.radar{position:relative;width:min(70vw,260px);aspect-ratio:1;margin:16px auto}
+.radar i{position:absolute;inset:0;border:1px solid var(--line2);border-radius:10px;opacity:0}
+.radar.live i{animation:rad 2s ease-out infinite}.radar i:nth-child(2){animation-delay:.66s}.radar i:nth-child(3){animation-delay:1.33s}
+@keyframes rad{from{transform:scale(.25);opacity:1;border-color:var(--blue)}to{transform:scale(1);opacity:0}}
+.radar .core{position:absolute;inset:32%;border-radius:12px;background:var(--blue);display:grid;place-items:center;font-size:34px;color:#fff;transition:transform .4s cubic-bezier(.2,.9,.3,1.3)}
+.story{position:fixed;inset:0;z-index:75;background:#000;display:none;flex-direction:column;padding:max(14px,env(safe-area-inset-top),var(--sat,0px)) 18px calc(24px + max(env(safe-area-inset-bottom),var(--sab,0px)))}
+.story.on{display:flex}
+.story .bars{display:flex;gap:4px}.story .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}.story .bars i b{display:block;height:100%;width:0;background:#fff}
+.story .bars i.done b{width:100%}.story .bars i.cur b{animation:fill 5s linear forwards}
+@keyframes fill{to{width:100%}}
+.story .sl{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px}
+.story .sl small{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);font-weight:700}
+.story .sl h3{font:700 clamp(34px,10vw,52px)/1.05 var(--disp);letter-spacing:-.04em}
+.story .sl .big3{font:200 clamp(80px,28vw,150px)/1 var(--disp);letter-spacing:-.06em}
+.story .sl p{color:var(--mut);font-size:16px;line-height:1.5}
+.story .sl>*{animation:up .6s cubic-bezier(.2,.8,.2,1) both}.story .sl>:nth-child(2){animation-delay:.12s}.story .sl>:nth-child(3){animation-delay:.24s}.story .sl>:nth-child(4){animation-delay:.36s}
+.story .x{position:absolute;right:16px;top:max(20px,env(safe-area-inset-top),var(--sat,0px));width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.1);display:grid;place-items:center;z-index:2}
+.story .nav{position:absolute;inset:60px 0 0 0;display:flex}.story .nav button{flex:1}
+.story .sl{pointer-events:none}.story .share{position:relative;z-index:2;align-self:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (min-width:600px){body{padding-top:24px}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-adjustments" viewBox="0 0 24 24"><path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M6 4v4" /> <path d="M6 12v8" /> <path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M12 4v10" /> <path d="M12 18v2" /> <path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M18 4v1" /> <path d="M18 9v11" /></symbol><symbol id="i-alarm" viewBox="0 0 24 24"><path d="M12 13m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M12 10l0 3l2 0" /> <path d="M7 4l-2.75 2" /> <path d="M17 4l2.75 2" /></symbol><symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M12 9v4" /> <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z" /> <path d="M12 16h.01" /></symbol><symbol id="i-arrow-bar-down" viewBox="0 0 24 24"><path d="M12 20l0 -10" /> <path d="M12 20l4 -4" /> <path d="M12 20l-4 -4" /> <path d="M4 4l16 0" /></symbol><symbol id="i-arrow-bar-up" viewBox="0 0 24 24"><path d="M12 4l0 10" /> <path d="M12 4l4 4" /> <path d="M12 4l-4 4" /> <path d="M4 20l16 0" /></symbol><symbol id="i-arrow-big-left" viewBox="0 0 24 24"><path d="M20 15h-8v3.586a1 1 0 0 1 -1.707 .707l-6.586 -6.586a1 1 0 0 1 0 -1.414l6.586 -6.586a1 1 0 0 1 1.707 .707v3.586h8a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1z" /></symbol><symbol id="i-arrow-big-right" viewBox="0 0 24 24"><path d="M4 9h8v-3.586a1 1 0 0 1 1.707 -.707l6.586 6.586a1 1 0 0 1 0 1.414l-6.586 6.586a1 1 0 0 1 -1.707 -.707v-3.586h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1z" /></symbol><symbol id="i-arrow-curve-right" viewBox="0 0 24 24"><path d="M10 7l4 -4l4 4" /> <path d="M14 3v4.394a6.737 6.737 0 0 1 -3 5.606a6.737 6.737 0 0 0 -3 5.606v2.394" /></symbol><symbol id="i-arrows-exchange" viewBox="0 0 24 24"><path d="M7 10h14l-4 -4" /> <path d="M17 14h-14l4 4" /></symbol><symbol id="i-battery-1" viewBox="0 0 24 24"><path d="M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2" /> <path d="M7 10l0 4" /></symbol><symbol id="i-battery-2" viewBox="0 0 24 24"><path d="M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2" /> <path d="M7 10l0 4" /> <path d="M10 10l0 4" /></symbol><symbol id="i-battery-exclamation" viewBox="0 0 24 24"><path d="M9 17h8c1.105 0 2 -.895 2 -2v-.5c0 -.276 .224 -.5 .5 -.5s.5 -.224 .5 -.5v-3c0 -.276 -.224 -.5 -.5 -.5s-.5 -.224 -.5 -.5v-.5c0 -1.105 -.895 -2 -2 -2h-11c-1.105 0 -2 .895 -2 2v3" /> <path d="M5 16v3" /> <path d="M5 22v.01" /></symbol><symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="M7 8l10 8l-5 4l0 -16l5 4l-10 8" /></symbol><symbol id="i-bluetooth-connected" viewBox="0 0 24 24"><path d="M7 8l10 8l-5 4l0 -16l5 4l-10 8" /> <path d="M4 12l1 0" /> <path d="M18 12l1 0" /></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7" /> <path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3" /> <path d="M9.7 17l4.6 0" /></symbol><symbol id="i-car-crash" viewBox="0 0 24 24"><path d="M10 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M7 6l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-5m0 -6h8m-6 0v-5m2 0h-4" /> <path d="M14 8v-2" /> <path d="M19 12h2" /> <path d="M17.5 15.5l1.5 1.5" /> <path d="M17.5 8.5l1.5 -1.5" /></symbol><symbol id="i-chart-arcs" viewBox="0 0 24 24"><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M16.924 11.132a5 5 0 1 0 -4.056 5.792" /> <path d="M3 12a9 9 0 1 0 9 -9" /></symbol><symbol id="i-chart-bar" viewBox="0 0 24 24"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /> <path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /> <path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /> <path d="M4 20h14" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10" /></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 7v5l3 3" /></symbol><symbol id="i-clock-edit" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 0 -9.972 8.948c.32 .034 .644 .052 .972 .052" /> <path d="M12 7v5l2 2" /> <path d="M18.42 15.61a2.1 2.1 0 0 1 2.97 2.97l-3.39 3.42h-3v-3l3.42 -3.39z" /></symbol><symbol id="i-compass" viewBox="0 0 24 24"><path d="M8 16l2 -6l6 -2l-2 6l-6 2" /> <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /> <path d="M12 3l0 2" /> <path d="M12 19l0 2" /> <path d="M3 12l2 0" /> <path d="M19 12l2 0" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z" /> <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><path d="M5 5m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z" /> <path d="M9 9h6v6h-6z" /> <path d="M3 10h2" /> <path d="M3 14h2" /> <path d="M10 3v2" /> <path d="M14 3v2" /> <path d="M21 10h-2" /> <path d="M21 14h-2" /> <path d="M14 21v-2" /> <path d="M10 21v-2" /></symbol><symbol id="i-eraser" viewBox="0 0 24 24"><path d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3" /> <path d="M18 13.3l-6.3 -6.3" /></symbol><symbol id="i-file-upload" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4" /> <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /> <path d="M12 11v6" /> <path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></symbol><symbol id="i-flag-3" viewBox="0 0 24 24"><path d="M5 14h14l-4.5 -4.5l4.5 -4.5h-14v16" /></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /> <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M13.41 10.59l2.59 -2.59" /> <path d="M7 12a5 5 0 0 1 5 -5" /></symbol><symbol id="i-hand-finger" viewBox="0 0 24 24"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5" /> <path d="M11 11.5v-2a1.5 1.5 0 1 1 3 0v2.5" /> <path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5" /> <path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47" /></symbol><symbol id="i-hand-move" viewBox="0 0 24 24"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5" /> <path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0v2.5" /> <path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5" /> <path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7l-.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47" /> <path d="M2.541 5.594a13.487 13.487 0 0 1 2.46 -1.427" /> <path d="M14 3.458c1.32 .354 2.558 .902 3.685 1.612" /></symbol><symbol id="i-hand-stop" viewBox="0 0 24 24"><path d="M8 13v-7.5a1.5 1.5 0 0 1 3 0v6.5" /> <path d="M11 5.5v-2a1.5 1.5 0 1 1 3 0v8.5" /> <path d="M14 5.5a1.5 1.5 0 0 1 3 0v6.5" /> <path d="M17 7.5a1.5 1.5 0 0 1 3 0v8.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47" /></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6.5 7h11" /> <path d="M6.5 17h11" /> <path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z" /> <path d="M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z" /></symbol><symbol id="i-info-circle" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 9h.01" /> <path d="M11 12h1v4h1" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6 -6" /> <path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /> <path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z" /> <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /> <path d="M8 11v-4a4 4 0 1 1 8 0v4" /></symbol><symbol id="i-lock-open" viewBox="0 0 24 24"><path d="M5 11m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" /> <path d="M12 16m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M8 11v-5a4 4 0 0 1 8 0" /></symbol><symbol id="i-map-2" viewBox="0 0 24 24"><path d="M12 18.5l-3 -1.5l-6 3v-13l6 -3l6 3l6 -3v7.5" /> <path d="M9 4v13" /> <path d="M15 7v5.5" /> <path d="M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879z" /> <path d="M19 18v.01" /></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /> <path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z" /></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M4 8v-2a2 2 0 0 1 2 -2h2" /> <path d="M4 16v2a2 2 0 0 0 2 2h2" /> <path d="M16 4h2a2 2 0 0 1 2 2v2" /> <path d="M16 20h2a2 2 0 0 0 2 -2v-2" /></symbol><symbol id="i-microphone" viewBox="0 0 24 24"><path d="M9 2m0 3a3 3 0 0 1 3 -3h0a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3z" /> <path d="M5 10a7 7 0 0 0 14 0" /> <path d="M8 21l8 0" /> <path d="M12 17l0 4" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /> <path d="M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /> <path d="M9 17v-13h10v13" /> <path d="M9 8h10" /></symbol><symbol id="i-parking" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z" /> <path d="M10 16v-8h2.667c.736 0 1.333 .895 1.333 2s-.597 2 -1.333 2h-2.667" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /> <path d="M13.5 6.5l4 4" /></symbol><symbol id="i-player-pause" viewBox="0 0 24 24"><path d="M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /> <path d="M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /></symbol><symbol id="i-player-play" viewBox="0 0 24 24"><path d="M7 4v16l13 -8z" /></symbol><symbol id="i-player-skip-back" viewBox="0 0 24 24"><path d="M20 5v14l-12 -7z" /> <path d="M4 5l0 14" /></symbol><symbol id="i-player-stop" viewBox="0 0 24 24"><path d="M5 5m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" /></symbol><symbol id="i-plug-connected" viewBox="0 0 24 24"><path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5z" /> <path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5z" /> <path d="M3 21l2.5 -2.5" /> <path d="M18.5 5.5l2.5 -2.5" /> <path d="M10 11l-2 2" /> <path d="M13 14l-2 2" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5l0 14" /> <path d="M5 12l14 0" /></symbol><symbol id="i-power" viewBox="0 0 24 24"><path d="M7 6a7.75 7.75 0 1 0 10 0" /> <path d="M12 4l0 8" /></symbol><symbol id="i-radar" viewBox="0 0 24 24"><path d="M21 12h-8a1 1 0 1 0 -1 1v8a9 9 0 0 0 9 -9" /> <path d="M16 9a5 5 0 1 0 -7 7" /> <path d="M20.486 9a9 9 0 1 0 -11.482 11.495" /></symbol><symbol id="i-road" viewBox="0 0 24 24"><path d="M4 19l4 -14" /> <path d="M16 5l4 14" /> <path d="M12 8v-2" /> <path d="M12 13v-2" /> <path d="M12 18v-2" /></symbol><symbol id="i-rotate-clockwise" viewBox="0 0 24 24"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5" /></symbol><symbol id="i-route" viewBox="0 0 24 24"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z" /> <path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" /> <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></symbol><symbol id="i-shield-lock" viewBox="0 0 24 24"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" /> <path d="M12 11m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M12 12l0 2.5" /></symbol><symbol id="i-sos" viewBox="0 0 24 24"><path d="M7 8h-3a1 1 0 0 0 -1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-3" /> <path d="M10 8h4v8h-4z" /> <path d="M17 16h3a1 1 0 0 0 1 -1v-2a1 1 0 0 0 -1 -1h-2a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1h3" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /></symbol><symbol id="i-sunset-2" viewBox="0 0 24 24"><path d="M3 13h1" /> <path d="M20 13h1" /> <path d="M5.6 6.6l.7 .7" /> <path d="M18.4 6.6l-.7 .7" /> <path d="M8 13a4 4 0 1 1 8 0" /> <path d="M3 17h18" /> <path d="M7 20h5" /> <path d="M16 20h1" /> <path d="M12 5v-1" /></symbol><symbol id="i-temperature" viewBox="0 0 24 24"><path d="M10 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5" /> <path d="M10 9l4 0" /></symbol><symbol id="i-temperature-plus" viewBox="0 0 24 24"><path d="M8 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5" /> <path d="M8 9l4 0" /> <path d="M16 9l6 0" /> <path d="M19 6l0 6" /></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7l16 0" /> <path d="M10 11l0 6" /> <path d="M14 11l0 6" /> <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /> <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M3 17l6 -6l4 4l8 -8" /> <path d="M14 7l7 0l0 7" /></symbol><symbol id="i-urgent" viewBox="0 0 24 24"><path d="M8 16v-4a4 4 0 0 1 8 0v4" /> <path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7" /> <path d="M6 16m0 1a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z" /></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /> <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></symbol><symbol id="i-wand" viewBox="0 0 24 24"><path d="M6 21l15 -15l-3 -3l-15 15l3 3" /> <path d="M15 6l3 3" /> <path d="M9 3a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /> <path d="M19 13a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /></symbol><symbol id="i-wave-sine" viewBox="0 0 24 24"><path d="M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2" /></symbol><symbol id="i-wave-square" viewBox="0 0 24 24"><path d="M3 12h5v8h4v-16h4v8h5" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6l-12 12" /> <path d="M6 6l12 12" /></symbol><symbol id="i-zzz" viewBox="0 0 24 24"><path d="M4 12h6l-6 8h6" /> <path d="M14 4h6l-6 8h6" /></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-adjustments" viewBox="0 0 24 24"><path d="M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M6 4v4" /> <path d="M6 12v8" /> <path d="M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M12 4v10" /> <path d="M12 18v2" /> <path d="M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M18 4v1" /> <path d="M18 9v11" /></symbol><symbol id="i-alarm" viewBox="0 0 24 24"><path d="M12 13m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /> <path d="M12 10l0 3l2 0" /> <path d="M7 4l-2.75 2" /> <path d="M17 4l2.75 2" /></symbol><symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M12 9v4" /> <path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z" /> <path d="M12 16h.01" /></symbol><symbol id="i-angle" viewBox="0 0 24 24"><path d="M21 19h-18l9 -15" /> <path d="M20.615 15.171h.015" /> <path d="M19.515 11.771h.015" /> <path d="M17.715 8.671h.015" /> <path d="M15.415 5.971h.015" /></symbol><symbol id="i-arrow-bar-down" viewBox="0 0 24 24"><path d="M12 20l0 -10" /> <path d="M12 20l4 -4" /> <path d="M12 20l-4 -4" /> <path d="M4 4l16 0" /></symbol><symbol id="i-arrow-bar-up" viewBox="0 0 24 24"><path d="M12 4l0 10" /> <path d="M12 4l4 4" /> <path d="M12 4l-4 4" /> <path d="M4 20l16 0" /></symbol><symbol id="i-arrow-big-left" viewBox="0 0 24 24"><path d="M20 15h-8v3.586a1 1 0 0 1 -1.707 .707l-6.586 -6.586a1 1 0 0 1 0 -1.414l6.586 -6.586a1 1 0 0 1 1.707 .707v3.586h8a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1z" /></symbol><symbol id="i-arrow-big-right" viewBox="0 0 24 24"><path d="M4 9h8v-3.586a1 1 0 0 1 1.707 -.707l6.586 6.586a1 1 0 0 1 0 1.414l-6.586 6.586a1 1 0 0 1 -1.707 -.707v-3.586h-8a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1z" /></symbol><symbol id="i-arrow-curve-right" viewBox="0 0 24 24"><path d="M10 7l4 -4l4 4" /> <path d="M14 3v4.394a6.737 6.737 0 0 1 -3 5.606a6.737 6.737 0 0 0 -3 5.606v2.394" /></symbol><symbol id="i-arrows-exchange" viewBox="0 0 24 24"><path d="M7 10h14l-4 -4" /> <path d="M17 14h-14l4 4" /></symbol><symbol id="i-arrows-horizontal" viewBox="0 0 24 24"><path d="M7 8l-4 4l4 4" /> <path d="M17 8l4 4l-4 4" /> <path d="M3 12l18 0" /></symbol><symbol id="i-battery-1" viewBox="0 0 24 24"><path d="M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2" /> <path d="M7 10l0 4" /></symbol><symbol id="i-battery-2" viewBox="0 0 24 24"><path d="M6 7h11a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-11a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2" /> <path d="M7 10l0 4" /> <path d="M10 10l0 4" /></symbol><symbol id="i-battery-charging" viewBox="0 0 24 24"><path d="M16 7h1a2 2 0 0 1 2 2v.5a.5 .5 0 0 0 .5 .5a.5 .5 0 0 1 .5 .5v3a.5 .5 0 0 1 -.5 .5a.5 .5 0 0 0 -.5 .5v.5a2 2 0 0 1 -2 2h-2" /> <path d="M8 7h-2a2 2 0 0 0 -2 2v6a2 2 0 0 0 2 2h1" /> <path d="M12 8l-2 4h3l-2 4" /></symbol><symbol id="i-battery-exclamation" viewBox="0 0 24 24"><path d="M9 17h8c1.105 0 2 -.895 2 -2v-.5c0 -.276 .224 -.5 .5 -.5s.5 -.224 .5 -.5v-3c0 -.276 -.224 -.5 -.5 -.5s-.5 -.224 -.5 -.5v-.5c0 -1.105 -.895 -2 -2 -2h-11c-1.105 0 -2 .895 -2 2v3" /> <path d="M5 16v3" /> <path d="M5 22v.01" /></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6" /> <path d="M9 17v1a3 3 0 0 0 6 0v-1" /></symbol><symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="M7 8l10 8l-5 4l0 -16l5 4l-10 8" /></symbol><symbol id="i-bluetooth-connected" viewBox="0 0 24 24"><path d="M7 8l10 8l-5 4l0 -16l5 4l-10 8" /> <path d="M4 12l1 0" /> <path d="M18 12l1 0" /></symbol><symbol id="i-blur" viewBox="0 0 24 24"><path d="M12 21a9.01 9.01 0 0 0 2.32 -.302a9 9 0 0 0 1.74 -16.733a9 9 0 1 0 -4.06 17.035z" /> <path d="M12 3v17" /> <path d="M12 12h9" /> <path d="M12 9h8" /> <path d="M12 6h6" /> <path d="M12 18h6" /> <path d="M12 15h8" /></symbol><symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" /></symbol><symbol id="i-building" viewBox="0 0 24 24"><path d="M3 21l18 0" /> <path d="M9 8l1 0" /> <path d="M9 12l1 0" /> <path d="M9 16l1 0" /> <path d="M14 8l1 0" /> <path d="M14 12l1 0" /> <path d="M14 16l1 0" /> <path d="M5 21v-16a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v16" /></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7" /> <path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3" /> <path d="M9.7 17l4.6 0" /></symbol><symbol id="i-car-crash" viewBox="0 0 24 24"><path d="M10 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M7 6l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-5m0 -6h8m-6 0v-5m2 0h-4" /> <path d="M14 8v-2" /> <path d="M19 12h2" /> <path d="M17.5 15.5l1.5 1.5" /> <path d="M17.5 8.5l1.5 -1.5" /></symbol><symbol id="i-chart-arcs" viewBox="0 0 24 24"><path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M16.924 11.132a5 5 0 1 0 -4.056 5.792" /> <path d="M3 12a9 9 0 1 0 9 -9" /></symbol><symbol id="i-chart-bar" viewBox="0 0 24 24"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /> <path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /> <path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z" /> <path d="M4 20h14" /></symbol><symbol id="i-chart-line" viewBox="0 0 24 24"><path d="M4 19l16 0" /> <path d="M4 15l4 -6l4 2l4 -5l4 4" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10" /></symbol><symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6" /></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6l-6 6" /></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 7v5l3 3" /></symbol><symbol id="i-clock-edit" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 0 -9.972 8.948c.32 .034 .644 .052 .972 .052" /> <path d="M12 7v5l2 2" /> <path d="M18.42 15.61a2.1 2.1 0 0 1 2.97 2.97l-3.39 3.42h-3v-3l3.42 -3.39z" /></symbol><symbol id="i-clock-hour-4" viewBox="0 0 24 24"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /> <path d="M12 12l3 2" /> <path d="M12 7v5" /></symbol><symbol id="i-cloud-download" viewBox="0 0 24 24"><path d="M19 18a3.5 3.5 0 0 0 0 -7h-1a5 4.5 0 0 0 -11 -2a4.6 4.4 0 0 0 -2.1 8.4" /> <path d="M12 13l0 9" /> <path d="M9 19l3 3l3 -3" /></symbol><symbol id="i-cloud-storm" viewBox="0 0 24 24"><path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1" /> <path d="M13 14l-2 4l3 0l-2 4" /></symbol><symbol id="i-compass" viewBox="0 0 24 24"><path d="M8 16l2 -6l6 -2l-2 6l-6 2" /> <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /> <path d="M12 3l0 2" /> <path d="M12 19l0 2" /> <path d="M3 12l2 0" /> <path d="M19 12l2 0" /></symbol><symbol id="i-confetti" viewBox="0 0 24 24"><path d="M4 5h2" /> <path d="M5 4v2" /> <path d="M11.5 4l-.5 2" /> <path d="M18 5h2" /> <path d="M19 4v2" /> <path d="M15 9l-1 1" /> <path d="M18 13l2 -.5" /> <path d="M18 19h2" /> <path d="M19 18v2" /> <path d="M14 16.518l-6.518 -6.518l-4.39 9.58a1 1 0 0 0 1.329 1.329l9.579 -4.39z" /></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z" /> <path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></symbol><symbol id="i-cpu" viewBox="0 0 24 24"><path d="M5 5m0 1a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1z" /> <path d="M9 9h6v6h-6z" /> <path d="M3 10h2" /> <path d="M3 14h2" /> <path d="M10 3v2" /> <path d="M14 3v2" /> <path d="M21 10h-2" /> <path d="M21 14h-2" /> <path d="M14 21v-2" /> <path d="M10 21v-2" /></symbol><symbol id="i-dashboard" viewBox="0 0 24 24"><path d="M12 13m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M13.45 11.55l2.05 -2.05" /> <path d="M6.4 20a9 9 0 1 1 11.2 0z" /></symbol><symbol id="i-database-export" viewBox="0 0 24 24"><path d="M4 6c0 1.657 3.582 3 8 3s8 -1.343 8 -3s-3.582 -3 -8 -3s-8 1.343 -8 3" /> <path d="M4 6v6c0 1.657 3.582 3 8 3c1.118 0 2.183 -.086 3.15 -.241" /> <path d="M20 12v-6" /> <path d="M4 12v6c0 1.657 3.582 3 8 3c.157 0 .312 -.002 .466 -.005" /> <path d="M16 19h6" /> <path d="M19 16l3 3l-3 3" /></symbol><symbol id="i-database-import" viewBox="0 0 24 24"><path d="M4 6c0 1.657 3.582 3 8 3s8 -1.343 8 -3s-3.582 -3 -8 -3s-8 1.343 -8 3" /> <path d="M4 6v6c0 1.657 3.582 3 8 3c.856 0 1.68 -.05 2.454 -.144m5.546 -2.856v-6" /> <path d="M4 12v6c0 1.657 3.582 3 8 3c.171 0 .341 -.002 .51 -.006" /> <path d="M19 22v-6" /> <path d="M22 19l-3 -3l-3 3" /></symbol><symbol id="i-device-mobile" viewBox="0 0 24 24"><path d="M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14z" /> <path d="M11 4h2" /> <path d="M12 17v.01" /></symbol><symbol id="i-device-sd-card" viewBox="0 0 24 24"><path d="M7 21h10a2 2 0 0 0 2 -2v-14a2 2 0 0 0 -2 -2h-6.172a2 2 0 0 0 -1.414 .586l-3.828 3.828a2 2 0 0 0 -.586 1.414v10.172a2 2 0 0 0 2 2z" /> <path d="M13 6v2" /> <path d="M16 6v2" /> <path d="M10 7v1" /></symbol><symbol id="i-eraser" viewBox="0 0 24 24"><path d="M19 20h-10.5l-4.21 -4.3a1 1 0 0 1 0 -1.41l10 -10a1 1 0 0 1 1.41 0l5 5a1 1 0 0 1 0 1.41l-9.2 9.3" /> <path d="M18 13.3l-6.3 -6.3" /></symbol><symbol id="i-file-export" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4" /> <path d="M11.5 21h-4.5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v5m-5 6h7m-3 -3l3 3l-3 3" /></symbol><symbol id="i-file-upload" viewBox="0 0 24 24"><path d="M14 3v4a1 1 0 0 0 1 1h4" /> <path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /> <path d="M12 11v6" /> <path d="M9.5 13.5l2.5 -2.5l2.5 2.5" /></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 5a5 5 0 0 1 7 0a5 5 0 0 0 7 0v9a5 5 0 0 1 -7 0a5 5 0 0 0 -7 0v-9z" /> <path d="M5 21v-7" /></symbol><symbol id="i-flag-3" viewBox="0 0 24 24"><path d="M5 14h14l-4.5 -4.5l4.5 -4.5h-14v16" /></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 12c2 -2.96 0 -7 -1 -8c0 3.038 -1.773 4.741 -3 6c-1.226 1.26 -2 3.24 -2 5a6 6 0 1 0 12 0c0 -1.532 -1.056 -3.94 -2 -5c-1.786 3 -2.791 3 -4 2z" /></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /> <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M13.41 10.59l2.59 -2.59" /> <path d="M7 12a5 5 0 0 1 5 -5" /></symbol><symbol id="i-hand-finger" viewBox="0 0 24 24"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5" /> <path d="M11 11.5v-2a1.5 1.5 0 1 1 3 0v2.5" /> <path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5" /> <path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47" /></symbol><symbol id="i-hand-move" viewBox="0 0 24 24"><path d="M8 13v-8.5a1.5 1.5 0 0 1 3 0v7.5" /> <path d="M11 11.5v-2a1.5 1.5 0 0 1 3 0v2.5" /> <path d="M14 10.5a1.5 1.5 0 0 1 3 0v1.5" /> <path d="M17 11.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7l-.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47" /> <path d="M2.541 5.594a13.487 13.487 0 0 1 2.46 -1.427" /> <path d="M14 3.458c1.32 .354 2.558 .902 3.685 1.612" /></symbol><symbol id="i-hand-stop" viewBox="0 0 24 24"><path d="M8 13v-7.5a1.5 1.5 0 0 1 3 0v6.5" /> <path d="M11 5.5v-2a1.5 1.5 0 1 1 3 0v8.5" /> <path d="M14 5.5a1.5 1.5 0 0 1 3 0v6.5" /> <path d="M17 7.5a1.5 1.5 0 0 1 3 0v8.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7a69.74 69.74 0 0 1 -.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47" /></symbol><symbol id="i-heartbeat" viewBox="0 0 24 24"><path d="M19.5 13.572l-7.5 7.428l-2.896 -2.868m-6.117 -8.104a5 5 0 0 1 9.013 -3.022a5 5 0 1 1 7.5 6.572" /> <path d="M3 13h2l2 3l2 -6l1 3h3" /></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6.5 7h11" /> <path d="M6.5 17h11" /> <path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z" /> <path d="M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z" /></symbol><symbol id="i-info-circle" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M12 9h.01" /> <path d="M11 12h1v4h1" /></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0z" /> <path d="M15 9h.01" /></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6 -6" /> <path d="M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464" /> <path d="M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463" /></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z" /> <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0" /> <path d="M8 11v-4a4 4 0 1 1 8 0v4" /></symbol><symbol id="i-lock-open" viewBox="0 0 24 24"><path d="M5 11m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" /> <path d="M12 16m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M8 11v-5a4 4 0 0 1 8 0" /></symbol><symbol id="i-map-2" viewBox="0 0 24 24"><path d="M12 18.5l-3 -1.5l-6 3v-13l6 -3l6 3l6 -3v7.5" /> <path d="M9 4v13" /> <path d="M15 7v5.5" /> <path d="M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879z" /> <path d="M19 18v.01" /></symbol><symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /> <path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z" /></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M4 8v-2a2 2 0 0 1 2 -2h2" /> <path d="M4 16v2a2 2 0 0 0 2 2h2" /> <path d="M16 4h2a2 2 0 0 1 2 2v2" /> <path d="M16 20h2a2 2 0 0 0 2 -2v-2" /></symbol><symbol id="i-microphone" viewBox="0 0 24 24"><path d="M9 2m0 3a3 3 0 0 1 3 -3h0a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3h0a3 3 0 0 1 -3 -3z" /> <path d="M5 10a7 7 0 0 0 14 0" /> <path d="M8 21l8 0" /> <path d="M12 17l0 4" /></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /></symbol><symbol id="i-moon-stars" viewBox="0 0 24 24"><path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" /> <path d="M17 4a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /> <path d="M19 11h2m-1 -1v2" /></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M3 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /> <path d="M13 17a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /> <path d="M9 17v-13h10v13" /> <path d="M9 8h10" /></symbol><symbol id="i-parking" viewBox="0 0 24 24"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z" /> <path d="M10 16v-8h2.667c.736 0 1.333 .895 1.333 2s-.597 2 -1.333 2h-2.667" /></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /> <path d="M13.5 6.5l4 4" /></symbol><symbol id="i-player-pause" viewBox="0 0 24 24"><path d="M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /> <path d="M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /></symbol><symbol id="i-player-play" viewBox="0 0 24 24"><path d="M7 4v16l13 -8z" /></symbol><symbol id="i-player-record" viewBox="0 0 24 24"><path d="M12 12m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /></symbol><symbol id="i-player-skip-back" viewBox="0 0 24 24"><path d="M20 5v14l-12 -7z" /> <path d="M4 5l0 14" /></symbol><symbol id="i-player-stop" viewBox="0 0 24 24"><path d="M5 5m0 2a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2z" /></symbol><symbol id="i-playlist" viewBox="0 0 24 24"><path d="M14 17m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /> <path d="M17 17v-13h4" /> <path d="M13 5h-10" /> <path d="M3 9l10 0" /> <path d="M9 13h-6" /></symbol><symbol id="i-plug-connected" viewBox="0 0 24 24"><path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5z" /> <path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5z" /> <path d="M3 21l2.5 -2.5" /> <path d="M18.5 5.5l2.5 -2.5" /> <path d="M10 11l-2 2" /> <path d="M13 14l-2 2" /></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5l0 14" /> <path d="M5 12l14 0" /></symbol><symbol id="i-power" viewBox="0 0 24 24"><path d="M7 6a7.75 7.75 0 1 0 10 0" /> <path d="M12 4l0 8" /></symbol><symbol id="i-radar" viewBox="0 0 24 24"><path d="M21 12h-8a1 1 0 1 0 -1 1v8a9 9 0 0 0 9 -9" /> <path d="M16 9a5 5 0 1 0 -7 7" /> <path d="M20.486 9a9 9 0 1 0 -11.482 11.495" /></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" /> <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" /></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="M4 12v-3a3 3 0 0 1 3 -3h13m-3 -3l3 3l-3 3" /> <path d="M20 12v3a3 3 0 0 1 -3 3h-13m3 3l-3 -3l3 -3" /></symbol><symbol id="i-road" viewBox="0 0 24 24"><path d="M4 19l4 -14" /> <path d="M16 5l4 14" /> <path d="M12 8v-2" /> <path d="M12 13v-2" /> <path d="M12 18v-2" /></symbol><symbol id="i-rotate-clockwise" viewBox="0 0 24 24"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5" /></symbol><symbol id="i-route" viewBox="0 0 24 24"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z" /> <path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5" /></symbol><symbol id="i-route-2" viewBox="0 0 24 24"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /> <path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z" /> <path d="M14 5a2 2 0 0 0 -2 2v10a2 2 0 0 1 -2 2" /></symbol><symbol id="i-scooter" viewBox="0 0 24 24"><path d="M18 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M6 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M8 17h5a6 6 0 0 1 5 -5v-5a2 2 0 0 0 -2 -2h-1" /></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" /> <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" /></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M6 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /> <path d="M18 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /> <path d="M18 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /> <path d="M8.7 10.7l6.6 -3.4" /> <path d="M8.7 13.3l6.6 3.4" /></symbol><symbol id="i-shield-lock" viewBox="0 0 24 24"><path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3" /> <path d="M12 11m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /> <path d="M12 12l0 2.5" /></symbol><symbol id="i-sos" viewBox="0 0 24 24"><path d="M7 8h-3a1 1 0 0 0 -1 1v2a1 1 0 0 0 1 1h2a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-3" /> <path d="M10 8h4v8h-4z" /> <path d="M17 16h3a1 1 0 0 0 1 -1v-2a1 1 0 0 0 -1 -1h-2a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1h3" /></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" /></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" /></symbol><symbol id="i-stethoscope" viewBox="0 0 24 24"><path d="M6 4h-1a2 2 0 0 0 -2 2v3.5h0a5.5 5.5 0 0 0 11 0v-3.5a2 2 0 0 0 -2 -2h-1" /> <path d="M8 15a6 6 0 1 0 12 0v-3" /> <path d="M11 3v2" /> <path d="M6 3v2" /> <path d="M20 10m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0" /> <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7" /></symbol><symbol id="i-sunrise" viewBox="0 0 24 24"><path d="M3 17h1m16 0h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7m-9.7 5.7a4 4 0 0 1 8 0" /> <path d="M3 21l18 0" /> <path d="M12 9v-6l3 3m-6 0l3 -3" /></symbol><symbol id="i-sunset-2" viewBox="0 0 24 24"><path d="M3 13h1" /> <path d="M20 13h1" /> <path d="M5.6 6.6l.7 .7" /> <path d="M18.4 6.6l-.7 .7" /> <path d="M8 13a4 4 0 1 1 8 0" /> <path d="M3 17h18" /> <path d="M7 20h5" /> <path d="M16 20h1" /> <path d="M12 5v-1" /></symbol><symbol id="i-temperature" viewBox="0 0 24 24"><path d="M10 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5" /> <path d="M10 9l4 0" /></symbol><symbol id="i-temperature-plus" viewBox="0 0 24 24"><path d="M8 13.5a4 4 0 1 0 4 0v-8.5a2 2 0 0 0 -4 0v8.5" /> <path d="M8 9l4 0" /> <path d="M16 9l6 0" /> <path d="M19 6l0 6" /></symbol><symbol id="i-tool" viewBox="0 0 24 24"><path d="M7 10h3v-3l-3.5 -3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1 -3 3l-6 -6a6 6 0 0 1 -8 -8l3.5 3.5" /></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7l16 0" /> <path d="M10 11l0 6" /> <path d="M14 11l0 6" /> <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /> <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol><symbol id="i-trending-up" viewBox="0 0 24 24"><path d="M3 17l6 -6l4 4l8 -8" /> <path d="M14 7l7 0l0 7" /></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21l8 0" /> <path d="M12 17l0 4" /> <path d="M7 4l10 0" /> <path d="M17 4v8a5 5 0 0 1 -10 0v-8" /> <path d="M5 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /> <path d="M19 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" /> <path d="M7 9l5 -5l5 5" /> <path d="M12 4l0 12" /></symbol><symbol id="i-urgent" viewBox="0 0 24 24"><path d="M8 16v-4a4 4 0 0 1 8 0v4" /> <path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7" /> <path d="M6 16m0 1a1 1 0 0 1 1 -1h10a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z" /></symbol><symbol id="i-user" viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /> <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></symbol><symbol id="i-video" viewBox="0 0 24 24"><path d="M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4z" /> <path d="M3 6m0 2a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z" /></symbol><symbol id="i-volume" viewBox="0 0 24 24"><path d="M15 8a5 5 0 0 1 0 8" /> <path d="M17.7 5a9 9 0 0 1 0 14" /> <path d="M6 15h-2a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h2l3.5 -4.5a.8 .8 0 0 1 1.5 .5v14a.8 .8 0 0 1 -1.5 .5l-3.5 -4.5" /></symbol><symbol id="i-wand" viewBox="0 0 24 24"><path d="M6 21l15 -15l-3 -3l-15 15l3 3" /> <path d="M15 6l3 3" /> <path d="M9 3a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /> <path d="M19 13a2 2 0 0 0 2 2a2 2 0 0 0 -2 2a2 2 0 0 0 -2 -2a2 2 0 0 0 2 -2" /></symbol><symbol id="i-wave-sine" viewBox="0 0 24 24"><path d="M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2" /></symbol><symbol id="i-wave-square" viewBox="0 0 24 24"><path d="M3 12h5v8h4v-16h4v8h5" /></symbol><symbol id="i-world" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /> <path d="M3.6 9h16.8" /> <path d="M3.6 15h16.8" /> <path d="M11.5 3a17 17 0 0 0 0 18" /> <path d="M12.5 3a17 17 0 0 1 0 18" /></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6l-12 12" /> <path d="M6 6l12 12" /></symbol><symbol id="i-zzz" viewBox="0 0 24 24"><path d="M4 12h6l-6 8h6" /> <path d="M14 4h6l-6 8h6" /></symbol></svg>
 <!-- Szene (wird per JS in Hero und Startbild kopiert) -->
 <template id="sceneTpl"><svg class="sv" viewBox="160 84 704 864" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <radialGradient id="__P__o" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff7a00" stop-opacity="1"/><stop offset=".35" stop-color="#ff5a00" stop-opacity=".5"/><stop offset="1" stop-color="#ff5a00" stop-opacity="0"/></radialGradient>
@@ -488,6 +581,8 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
   <div class="ban" id="crashBox"><svg class="ic"><use href="#i-car-crash"/></svg><div style="flex:1"><b>Sturz erkannt</b><small>Warnblinker ist an. Alles okay?</small></div><button class="btn w" id="crashOk">Alles okay</button></div>
   <div class="ban" id="lowBox"><svg class="ic"><use href="#i-battery-1"/></svg><div style="flex:1"><b>Akku fast leer</b><small id="lowTxt">–</small></div><button class="btn" id="lowOk">OK</button></div>
   <div class="ban" id="hotBox"><svg class="ic"><use href="#i-temperature"/></svg><div style="flex:1"><b>Gehäuse heiß</b><small>Lichter sind gedimmt, bis es abkühlt.</small></div></div>
+  <div class="ban" id="maintBox"><svg class="ic"><use href="#i-tool"/></svg><div style="flex:1"><b>Wartung fällig</b><small id="maintTxt">–</small></div><button class="btn" id="maintGo">Ansehen</button></div>
+  <div class="ban" id="chgBox"><svg class="ic"><use href="#i-battery-charging"/></svg><div style="flex:1"><b id="chgT">Lädt</b><small id="chgS">–</small></div></div>
   <div class="ban" id="secBox"><svg class="ic"><use href="#i-lock-open"/></svg><div style="flex:1"><b>Ohne PIN-Schutz</b><small>Jeder in der Nähe kann sich verbinden. Firmware 3.1 mit eigener PIN aufspielen.</small></div></div>
 </div>
 
@@ -502,7 +597,7 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
     <div class="bbar"><div id="hBar"></div></div>
     <div class="hinfo"><span>Reichweite<b id="hRange">–</b></span><span>Temp<b id="hTemp">–</b></span></div>
     <div class="sw2"><div class="ghost">S5</div><div class="scene" id="heroScene"></div></div>
-    <div class="mrow"><span class="mtag" id="mnT">Aus</span><span class="mtag brk" id="brk">Bremse</span><span class="mtag st" id="stChip">Straße</span></div>
+    <div class="mrow"><span class="mtag" id="mnT">Aus</span><span class="mtag brk" id="brk">Bremse</span><span class="mtag st" id="stChip">Straße</span><span class="mtag st" id="tmTag"></span></div>
   </div>
 
   <button class="bigbtn" id="openCk"><svg class="ic"><use href="#i-gauge"/></svg><div><b>Cockpit</b><small>Tacho, Schräglage & große Blinker</small></div><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
@@ -516,6 +611,18 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
       <button class="qb" data-m="14"><span class="o"><svg class="ic"><use href="#i-radar"/></svg></span>Finden</button>
       <button class="qb" data-m="0"><span class="o"><svg class="ic"><use href="#i-power"/></svg></span>Aus</button>
     </div>
+  </div>
+
+  <div class="card" id="profCard">
+    <div class="chead"><b>Profile</b><button class="act" id="profEdit">Bearbeiten</button></div>
+    <div class="prof" id="profs"></div>
+  </div>
+
+  <div class="acts" style="margin-bottom:12px">
+    <button class="act2" id="aTimer"><svg class="ic"><use href="#i-hourglass"/></svg><span id="aTimerT">Timer</span></button>
+    <button class="act2" id="aVideo"><svg class="ic"><use href="#i-video"/></svg>Video</button>
+    <button class="act2" id="aRace"><svg class="ic"><use href="#i-flag-3"/></svg>Startampel</button>
+    <button class="act2" id="aFind"><svg class="ic"><use href="#i-radar"/></svg>Finden</button>
   </div>
 
   <div class="card">
@@ -550,6 +657,12 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
       <button class="fxb" data-m="7"><span class="o"><svg class="ic"><use href="#i-wave-sine"/></svg></span><div><b>Breathing</b><small>sanft pulsieren</small></div></button>
       <button class="fxb" data-m="11"><span class="o"><svg class="ic"><use href="#i-urgent"/></svg></span><div><b>Polizei</b><small>Doppelblitz</small></div></button>
       <button class="fxb" data-m="12"><span class="o"><svg class="ic"><use href="#i-sos"/></svg></span><div><b>SOS</b><small>Morse</small></div></button>
+      <button class="fxb" data-m="17"><span class="o"><svg class="ic"><use href="#i-heartbeat"/></svg></span><div><b>Herzschlag</b><small>doppelt pochen</small></div></button>
+      <button class="fxb" data-m="18"><span class="o"><svg class="ic"><use href="#i-flame"/></svg></span><div><b>Feuer</b><small>flackern</small></div></button>
+      <button class="fxb" data-m="19"><span class="o"><svg class="ic"><use href="#i-cloud-storm"/></svg></span><div><b>Gewitter</b><small>zufällige Blitze</small></div></button>
+      <button class="fxb" data-m="20"><span class="o"><svg class="ic"><use href="#i-sparkles"/></svg></span><div><b>Glitzer</b><small>funkeln</small></div></button>
+      <button class="fxb" data-m="21"><span class="o"><svg class="ic"><use href="#i-arrows-horizontal"/></svg></span><div><b>Knight Rider</b><small>hin und her</small></div></button>
+      <button class="fxb" data-m="22"><span class="o"><svg class="ic"><use href="#i-clock-hour-4"/></svg></span><div><b>Countdown</b><small>4-3-2-1</small></div></button>
       <button class="fxb wide" id="musBtn"><span class="o"><svg class="ic"><use href="#i-music"/></svg></span><div><b>Musik</b><small>Lichter im Takt – nutzt das Mikrofon</small></div></button>
       <button class="fxb wide" data-m="13"><span class="o"><svg class="ic"><use href="#i-flag-3"/></svg></span><div><b>Startsequenz</b><small>fürs Video-Intro</small></div></button>
     </div>
@@ -569,6 +682,7 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
 <!-- ================= STATS ================= -->
 <section class="view" id="v-stats">
   <div class="ptitle"><small>Fahrten & Sensoren</small><h1>Stats</h1></div>
+  <button class="bigbtn" id="openWrap"><svg class="ic"><use href="#i-confetti"/></svg><div><b>Dein Rückblick</b><small>Monat, Jahr oder alles – wie Wrapped</small></div><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
   <div class="card" id="tripCard">
     <div class="chead"><b>Aktuelle Fahrt</b><button class="act" id="tripEnd">Beenden</button></div>
     <div class="g4">
@@ -578,6 +692,13 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
       <div><div class="lbl">Zeit</div><div class="stat" id="tTime">0:00</div></div>
     </div>
     <div class="empty" id="gpsHint" style="margin-top:10px">Tacho aus – unter Mehr → „GPS-Tacho“ einschalten.</div>
+    <div class="btnrow"><button class="btn" id="teleBtn"><svg class="ic"><use href="#i-player-record"/></svg><span id="teleT">Telemetrie aufnehmen</span></button><button class="btn" id="teleList"><svg class="ic"><use href="#i-file-export"/></svg>Aufnahmen</button></div>
+  </div>
+
+  <div class="card" id="chgCard" style="display:none">
+    <div class="chead"><b>Laden</b><span class="act" id="chgEta" style="color:var(--mut)"></span></div>
+    <svg class="chart" id="chgChart" viewBox="0 0 300 120" preserveAspectRatio="none"></svg>
+    <div class="row"><svg class="ic"><use href="#i-bell"/></svg>Melden bei<select class="sel" id="chgTarget" style="margin-left:auto"><option value="0">aus</option><option value="80">80 %</option><option value="90">90 %</option><option value="100">100 %</option></select></div>
   </div>
 
   <div class="card">
@@ -589,6 +710,29 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
       <div class="tile"><div class="lbl">Temperatur</div><div class="stat" id="tmp">–</div></div>
       <div class="tile"><div class="lbl">Reichweite</div><div class="stat" id="range">–</div></div>
     </div>
+  </div>
+
+  <div class="card" id="healthCard">
+    <div class="chead"><b>Akku-Gesundheit</b><span class="act" style="color:var(--mut)">Schätzung</span></div>
+    <div id="healthBody"></div>
+  </div>
+
+  <div class="card" id="recCard">
+    <div class="chead"><b>Rekorde</b></div>
+    <div id="recBody"></div>
+  </div>
+
+  <div class="card" id="badgeCard">
+    <div class="chead"><b>Erfolge</b><span class="act" id="badgeN" style="color:var(--mut)"></span></div>
+    <div class="badges" id="badges"></div>
+  </div>
+
+  <button class="bigbtn" id="openRoad"><svg class="ic"><use href="#i-road"/></svg><div><b>Straßenqualität</b><small>Alle Fahrten auf der Karte – wo es rüttelt</small></div><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+
+  <div class="card" id="maintCard">
+    <div class="chead"><b>Wartung</b><button class="act" id="maintAdd">+ Neu</button></div>
+    <div id="maintList"></div>
+    <div class="row" style="border-top:1px solid var(--line);margin-top:4px"><svg class="ic"><use href="#i-dashboard"/></svg>Kilometerstand<button class="act" id="odoSet" style="margin-left:auto;color:var(--blue);font-weight:500"><span id="odoV">–</span></button></div>
   </div>
 
   <div class="card" id="measCard">
@@ -613,6 +757,7 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
 
   <div class="card">
     <div class="chead"><b>Letzte Fahrten</b><button class="act" id="tripsClear">Löschen</button></div>
+    <div class="empty" style="margin:-4px 0 6px">Antippen = Karte, Diagramme und Export.</div>
     <div id="trips"></div>
   </div>
 </section>
@@ -620,6 +765,22 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
 <!-- ================= MEHR ================= -->
 <section class="view" id="v-set">
   <div class="ptitle"><small>Einstellungen</small><h1>Mehr</h1></div>
+  <div class="tools">
+    <button class="tool" id="tDiag"><svg class="ic"><use href="#i-stethoscope"/></svg><b>Diagnose</b></button>
+    <button class="tool" id="tWiz"><svg class="ic"><use href="#i-tool"/></svg><b>Einbau-Assistent</b></button>
+    <button class="tool" id="tSlots"><svg class="ic"><use href="#i-device-sd-card"/></svg><b>Speicher­plätze</b></button>
+    <button class="tool" id="tFw"><svg class="ic"><use href="#i-cloud-download"/></svg><b>Firmware</b></button>
+    <button class="tool" id="tBackup"><svg class="ic"><use href="#i-database-export"/></svg><b>Backup</b></button>
+    <button class="tool" id="tPin"><svg class="ic"><use href="#i-key"/></svg><b>PIN ändern</b></button>
+  </div>
+
+  <div class="ctitle">Licht</div>
+  <div class="card scard">
+    <div class="srow"><div class="ico"><svg class="ic"><use href="#i-blur"/></svg></div><div class="stx"><b>Weiche Übergänge</b><small>Alle Effekte blenden ein und aus statt hart zu schalten.</small><input type="range" id="fadeR" min="0" max="300" step="10" aria-label="Übergänge"></div><div class="srt"><span class="rv" id="fadeV">80 ms</span></div></div>
+    <div class="srow"><div class="ico"><svg class="ic"><use href="#i-gauge"/></svg></div><div class="stx"><b>Licht reagiert aufs Gas</b><small>Bei „Alle an“ und „Vorne an“ wird vorne beim Beschleunigen heller.</small></div><div class="srt"><input type="checkbox" class="sw" id="sAcc"></div></div>
+    <div class="srow"><div class="ico"><svg class="ic"><use href="#i-hand-move"/></svg></div><div class="stx"><b>Begrüßung am Roller</b></div><div class="srt"><select class="sel" id="welS"><option value="0">Lauflicht</option><option value="1">Doppelblitz</option><option value="2">Aufblenden</option><option value="3">Knight Rider</option></select><svg class="ic chev"><use href="#i-chevron-right"/></svg></div></div>
+    <div class="srow"><div class="ico"><svg class="ic"><use href="#i-moon"/></svg></div><div class="stx"><b>Abschied am Roller</b></div><div class="srt"><select class="sel" id="byeS"><option value="0">Ausblenden</option><option value="1">Lauflicht rückwärts</option><option value="2">Doppelblinken</option><option value="3">Knight Rider</option></select><svg class="ic chev"><use href="#i-chevron-right"/></svg></div></div>
+  </div>
 
   <div class="ctitle">Sicherheit</div>
   <div class="card scard">
@@ -652,6 +813,8 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
   <div class="card scard">
     <div class="srow"><div class="ico"><svg class="ic"><use href="#i-user"/></svg></div><div class="stx"><b>Dein Name</b><small>Für die Begrüßung beim Verbinden.</small></div><div class="srt"><input class="tin" id="sName" maxlength="20" placeholder="Name eintragen" autocomplete="given-name" enterkeyhint="done"></div></div>
     <div class="srow"><div class="ico"><svg class="ic"><use href="#i-hand-move"/></svg></div><div class="stx"><b>Begrüßung in der App</b><small>„Hallo …“ beim Verbinden und im Demo-Modus.</small></div><div class="srt"><input type="checkbox" class="sw" id="sHello"></div></div>
+    <div class="srow nat"><div class="ico"><svg class="ic"><use href="#i-device-mobile"/></svg></div><div class="stx"><b>Dynamic Island</b><small>Modus, Akku und Fahrtzeit oben am iPhone und auf dem Sperrbildschirm.</small></div><div class="srt"><input type="checkbox" class="sw" id="sIsland"></div></div>
+    <div class="srow nat"><div class="ico"><svg class="ic"><use href="#i-bell"/></svg></div><div class="stx"><b>Mitteilungen</b><small>Alarm, Sturz und Laden – auch wenn die App im Hintergrund ist.</small></div><div class="srt"><input type="checkbox" class="sw" id="sNotify"></div></div>
     <div class="srow" id="fsRow"><div class="ico"><svg class="ic"><use href="#i-maximize"/></svg></div><div class="stx"><b>Vollbild beim Start</b><small>Blendet die Browser-Leisten beim ersten Antippen aus.</small></div><div class="srt"><input type="checkbox" class="sw" id="sFs"></div></div>
     <div class="srow"><div class="ico"><svg class="ic"><use href="#i-bluetooth-connected"/></svg></div><div class="stx"><b>Automatisch verbinden</b><small>Verbindet beim Öffnen mit dem zuletzt benutzten Roller.</small></div><div class="srt"><input type="checkbox" class="sw" id="sAutoC"></div></div>
     <div class="srow"><div class="ico"><svg class="ic"><use href="#i-player-play"/></svg></div><div class="stx"><b>Nach dem Verbinden</b></div><div class="srt"><select class="sel" id="startMode"><option value="-1">nichts</option></select><svg class="ic chev"><use href="#i-chevron-right"/></svg></div></div>
@@ -692,9 +855,10 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
     <div id="links" style="padding-bottom:6px"></div>
   </div>
 
-  <div class="ctitle">Firmware</div>
+  <div class="ctitle" id="fwTitle">Firmware</div>
   <div class="card scard">
-    <div class="srow"><div class="ico"><svg class="ic"><use href="#i-info-circle"/></svg></div><div class="stx"><b>Version</b></div><div class="srt"><span class="rv" id="fwv">–</span></div></div>
+    <div class="srow"><div class="ico"><svg class="ic"><use href="#i-info-circle"/></svg></div><div class="stx"><b>Version</b><small id="fwNew">–</small></div><div class="srt"><span class="rv" id="fwv">–</span></div></div>
+    <div class="btnrow"><button class="btn w" id="fwGit" style="flex:1"><svg class="ic"><use href="#i-cloud-download"/></svg>Neueste von GitHub aufspielen</button></div>
     <div class="btnrow"><label class="btn file"><svg class="ic"><use href="#i-file-upload"/></svg><span id="fwName">.bin wählen</span><input type="file" id="fwFile" accept=".bin,application/octet-stream"></label><button class="btn b" id="fwGo" disabled>Update starten</button></div>
     <div class="fwbar"><div id="fwBar"></div></div>
     <div class="sensor" id="fwMsg">In der Arduino-IDE: Sketch → Kompilierte Binärdatei exportieren. Roller während des Updates nicht ausschalten.</div>
@@ -833,6 +997,8 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
   <div class="gfoot"><svg class="ic"><use href="#i-lock"/></svg>Verschlüsselt · PIN-Kopplung</div>
 </div>
 
+<div id="count"><b id="countN">3</b><small id="countS"></small><button id="countX">Abbrechen</button></div>
+<div class="story" id="story"><div class="bars" id="stBars"></div><button class="x" id="stX" aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button><div class="nav"><button id="stPrev" aria-label="Zurück"></button><button id="stNext" aria-label="Weiter"></button></div><div class="sl" id="stSlide"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <nav class="tabbar"><span class="tabind" id="tabind"></span>
   <button class="act" data-v="dash"><span class="o"><svg class="ic"><use href="#i-bulb"/></svg></span>Licht</button>
@@ -849,8 +1015,9 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 const SVC='7a1e0001-4b2a-4c3d-9e5f-1a2b3c4d5e6f',CMD='7a1e0002-4b2a-4c3d-9e5f-1a2b3c4d5e6f',
       STA='7a1e0003-4b2a-4c3d-9e5f-1a2b3c4d5e6f',OTA='7a1e0004-4b2a-4c3d-9e5f-1a2b3c4d5e6f';
-const NAMES=['Aus','Blinker links','Blinker rechts','Warnblinker','Lauflicht','Wechsel','Strobo','Breathing','Alle an','Vorne an','Hinten an','Polizei','SOS','Startsequenz','Finden','Eigener Effekt','Musik'];
-const ANIM=[4,5,6,7,11,12];
+const NAMES=['Aus','Blinker links','Blinker rechts','Warnblinker','Lauflicht','Wechsel','Strobo','Breathing','Alle an','Vorne an','Hinten an','Polizei','SOS','Startsequenz','Finden','Eigener Effekt','Musik',
+  'Herzschlag','Feuer','Gewitter','Glitzer','Knight Rider','Countdown','Startampel','Speicherplatz'];
+const ANIM=[4,5,6,7,11,12,17,18,19,20,21,22];
 const BT=navigator.bluetooth||navigator.webble;
 const APP=!!window.NOVA_APP;                     // in der eigenen iPhone-App
 const $=id=>document.getElementById(id);
@@ -868,13 +1035,14 @@ const glow=[...$('heroScene').querySelectorAll('.lt')],lamps=[...$('heroScene').
 
 let dev=null,cmd=null,otaC=null,staC=null,queue=Promise.resolve(),demo=false;
 let S={crashEn:true,crash:false,heatLim:65,hot:false,sleepMin:10,live:false,lean:0,gF:0,gL:0,mode:0,bright:100,tempo:380,auto:true,v:0,fw:'',mpu:false,cal:false,calStep:0,
-       brakeEn:true,turnEn:true,armed:false,alarm:false,welcome:true,goodbye:true,braking:false,ota:'',otaP:0,temp:null,sec:null};
+       brakeEn:true,turnEn:true,armed:false,alarm:false,welcome:true,goodbye:true,braking:false,ota:'',otaP:0,temp:null,sec:null,
+       fade:80,acc:false,wel:0,bye:0,rough:0,timer:0,map:'0123',vcal:1,boot:-1,slot:-1,slots:[],file:0,fileP:0,dg:null};
 let since=performance.now();
 // gespeicherte Daten prüfen, damit kaputte Einträge die App nicht lahmlegen
 let effects=(store.get('effects',[])||[]).filter(e=>e&&Array.isArray(e.steps)&&e.steps.length).map(e=>({name:String(e.name||'Effekt').slice(0,20),
   steps:e.steps.slice(0,40).map(s=>({l:[0,1,2,3].map(k=>[0,5,9].includes(s.l&&s.l[k])?s.l[k]:0),d:clean(s.d,50,3000,150)}))}));
 let favs=(store.get('favs',[])||[]).filter(f=>f&&Number.isInteger(f.mode)&&f.mode>=0&&f.mode<=15);
-let trips=(store.get('trips',[])||[]).filter(t=>t&&Number.isFinite(t.km)).slice(0,30);
+let trips=(store.get('trips',[])||[]).filter(t=>t&&Number.isFinite(t.km)).slice(0,500);
 let curPat=null,curFxName='';
 const CFG0={name:'',hello:true,fs:true,street:false,streetKmh:6,streetHow:'blink',sun:false,sunMode:8,sunOff:0,autoConn:false,startMode:-1,musSens:60,musStyle:0,lowPct:15,lowFlash:true,park:true,lat:null,lon:null};
 let cfg=Object.assign({},CFG0,store.get('cfg',{}));const saveCfg=()=>store.set('cfg',cfg);
@@ -961,6 +1129,7 @@ function render(){
   $('mBrake').innerHTML=num(meas.brake,2)+'<small>g</small>';$('mLat').innerHTML=num(meas.lat,2)+'<small>g</small>';$('mAcc').innerHTML=num(meas.acc,2)+'<small>g</small>';
   $('m25l').innerHTML=meas.t25l?num(meas.t25l,1)+'<small>s</small>':'–';$('m25b').innerHTML=meas.t25b?num(meas.t25b,1)+'<small>s</small>':'–';
   const tk=(trip?trip.dist:0)/1000,ok=tk.toFixed(1);if(ok!==lastOdo){lastOdo=ok;odo(tk)}
+  renderExtra();
 }
 function levels(t){return S.mode===16?directL:fxLevels(S.mode,t,S.tempo,curPat)}
 /* Effekt-Helligkeit (0..1) für Modus m zur Zeit t – auch für Effekte in Licht-Shows */
@@ -980,9 +1149,19 @@ function fxLevels(m,t,tempo,pat){
       if(t<3400)return[0,0,0,0];if(t<4600){const o=(t-3400)%200<100?1:0;return[o,o,o,o]}return null}
     case 14:{if(t<3000){const o=t%500<250?1:0;return[o,o,o,o]}return null}
     case 15:return patLevels(pat,t);
+    case 17:{const P=tempo*3,c=t%P,v=c<P*.12?1:(c>=P*.2&&c<P*.32)?.7:0;return[v,v,v,v]}
+    case 18:{const b=Math.floor(t/70);return[0,1,2,3].map(k=>.3+hash01(b,k+1)*.7)}
+    case 19:{const b=Math.floor(t/90);if(hash01(b,7)<.09){const k=Math.floor(hash01(b,9)*5);return[0,1,2,3].map(i=>k===4||k===i?1:0)}return[0,0,0,0]}
+    case 20:{const b=Math.floor(t/80);return[0,1,2,3].map(k=>hash01(b,k+11)>.72?1:0)}
+    case 21:{const ord=[0,1,3,2],tri=[0,1,2,3,2,1],pos=tri[Math.floor(t/Math.max(tempo/2,60))%6],o=[0,0,0,0];
+      for(let i=0;i<4;i++){const d=Math.abs(i-pos);o[ord[i]]=d===0?1:d===1?.25:0}return o}
+    case 22:{if(t<4000){const s=Math.floor(t/1000);return[+(s<4),+(s<3),+(s<1),+(s<2)]}if(t<5200){const o=(t-4000)%400<200?1:0;return[o,o,o,o]}return null}
+    case 23:{if(t<4000){const s=Math.floor(t/1000);return[+(s>=2),+(s>=3),1,+(s>=1)]}if(t<4800)return[1,1,1,1];if(t<5400){const o=(t-4800)%200<80?1:0;return[o,o,o,o]}return null}
     default:return[0,0,0,0];
   }
 }
+/* gleiche Zufallszahlen wie im ESP32 */
+function hash01(a,b){let h=(Math.imul(a>>>0,374761393)+Math.imul(b>>>0,668265263))>>>0;h=Math.imul((h^(h>>>13))>>>0,1274126177)>>>0;h=(h^(h>>>16))>>>0;return(h&0xFFFF)/65535}
 function patLevels(steps,t){
   if(!steps||!steps.length)return[0,0,0,0];
   const tot=steps.reduce((a,s)=>a+s.d,0);if(!tot)return[0,0,0,0];let c=t%tot,acc=0;
@@ -996,8 +1175,10 @@ function frame(now){
   L=L.slice();
   if(S.braking){if(!(S.mode===1||S.mode===3))L[2]=1;if(!(S.mode===2||S.mode===3))L[3]=1}
   if(S.alarm){const o=now%300<150?1:0;L=[o,o,o,o]}
-  const k=.25+.75*S.bright/100;
-  L.forEach((v,i)=>{const o=(v*k).toFixed(3);glow[i].style.opacity=o;lamps[i].style.opacity=o});
+  const k=.25+.75*S.bright/100,dt=frame.t?now-frame.t:0;frame.t=now;
+  let tau=(S.fade||0)/3;if([6,11,16,19,20,24].includes(S.mode)||S.alarm)tau/=4;
+  const a=tau<1||!dt?1:1-Math.exp(-dt/tau);frame.cur=frame.cur||[0,0,0,0];
+  L.forEach((v,i)=>{const aa=v<frame.cur[i]?a*.8:a;frame.cur[i]+=(v-frame.cur[i])*aa;const o=(frame.cur[i]*k).toFixed(3);glow[i].style.opacity=o;lamps[i].style.opacity=o});
   edFrame(now);
   requestAnimationFrame(frame);
 }
@@ -1023,7 +1204,7 @@ function apply(j){
   if(!('sec' in j))S.sec=false;
   S.bright=clean(S.bright,0,100,100);S.tempo=clean(S.tempo,200,700,380);S.v=clean(S.v,0,80,0);
   S.mode=old;if(!(musOn&&m===16))setMode(clean(m,0,16,0));else render();otaStatus();onLive()}
-function onLive(){
+function onLive(){teleState();raceLive();chargeTick();
   if(S.live){let ch=false;const l=clean(S.lean,-90,90,0),gF=clean(S.gF,-5,5,0),gL=clean(S.gL,-5,5,0);
     if(-l>meas.leanL){meas.leanL=-l;ch=true}if(l>meas.leanR){meas.leanR=l;ch=true}
     if(-gF>meas.brake){meas.brake=-gF;ch=true}if(gF>meas.acc){meas.acc=gF;ch=true}if(Math.abs(gL)>meas.lat){meas.lat=Math.abs(gL);ch=true}
@@ -1087,7 +1268,8 @@ window.novaShortcut=m=>{m=+m;if(!Number.isInteger(m)||m<0||m>15)return;
 function allowed(m){if(!street||m===0)return true;return cfg.streetHow==='blink'&&(m===1||m===2||m===3)}
 function pick(m,force){const n=(m!==0&&m===S.mode&&!force)?0:m;
   if(!allowed(n)){toast(cfg.streetHow==='off'?'Straßenmodus: beim Fahren bleiben die Lichter aus.':'Straßenmodus: beim Fahren nur Blinker und Warnblinker.');return}
-  if(showOn)showStop();if(musOn&&n!==16)musicStop();setMode(n);send('m'+n);vib(10)}
+  if(showOn)showStop();if(musOn&&n!==16)musicStop();setMode(n);send('m'+n);vib(10);
+  if(n>0){const u=store.get('usage',{});u[n]=(u[n]||0)+1;store.set('usage',u)}}
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>pick(+b.dataset.m));
 $('h').oninput=()=>{S.bright=+$('h').value;render()};$('h').onchange=()=>send('h'+$('h').value);
 $('t').oninput=()=>{S.tempo=+$('t').value;render()};$('t').onchange=()=>send('t'+$('t').value);
@@ -1209,16 +1391,18 @@ $('favEdit').onclick=()=>{const c=$('favCard').classList.toggle('editing');$('fa
 let gpsId=null,last=null,trip=null,stillSince=0,run25=0;
 function hav(a,b){const R=6371000,r=Math.PI/180,dLa=(b.lat-a.lat)*r,dLo=(b.lon-a.lon)*r;
   const x=Math.sin(dLa/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-function newTrip(){return{start:Date.now(),dist:0,top:0,moving:0,startBat:S.v}}
+function newTrip(){return{id:'t'+Date.now().toString(36),start:Date.now(),dist:0,top:0,moving:0,startBat:S.v,pts:[],leanMax:0,minV:S.v||0}}
 function onPos(p){
   const c=p.coords,now=p.timestamp||Date.now(),pt={lat:c.latitude,lon:c.longitude,t:now};
   let v=c.speed!=null&&c.speed>=0?c.speed*3.6:null;
   if(last&&c.accuracy<35){const d=hav(last,pt),dt=(now-last.t)/1000;
     if(v===null&&dt>0)v=d/dt*3.6;
     if(v!==null&&v>80)v=null;                     // GPS-Sprung, kein echter Wert
-    if(v!==null&&v>3){if(!trip)trip=newTrip();trip.dist+=d;trip.moving+=dt;trip.top=Math.max(trip.top,v);stillSince=0}
+    if(v!==null&&v>3){if(!trip)trip=newTrip();trip.dist+=d;trip.moving+=dt;trip.top=Math.max(trip.top,v);stillSince=0;
+      if(trip.pts.length<20000)trip.pts.push({t:now,la:+pt.lat.toFixed(6),lo:+pt.lon.toFixed(6),v:Math.round(v*10)/10,r:+(S.rough||0).toFixed(2),l:Math.round(S.lean||0),b:S.v>1?+S.v.toFixed(1):null});
+      trip.leanMax=Math.max(trip.leanMax,Math.abs(S.lean||0));if(S.v>1&&(!trip.minV||S.v<trip.minV))trip.minV=S.v}
     else if(trip){if(!stillSince)stillSince=now;if(now-stillSince>180000)endTrip()}}
-  last=pt;curSpd=v||0;speedo(curSpd);renderTrip();
+  last=pt;curSpd=v||0;speedo(curSpd);renderTrip();telePos(p,v);raceSpeed(v,now);
   if(c.accuracy<50){cfg.lat=c.latitude;cfg.lon=c.longitude}
   if(cfg.street){
     if(curSpd>=cfg.streetKmh){streetLow=0;if(!street){street=true;if(!allowed(S.mode)){musicStop();setMode(0);send('m0')}toast('Straßenmodus aktiv')}}
@@ -1236,15 +1420,21 @@ function renderTrip(){
   $('cDist').innerHTML=d;$('cTop').innerHTML=top;$('cTime').textContent=tm;
 }
 function endTrip(){
-  if(trip&&trip.dist>100){trips.unshift({start:trip.start,km:trip.dist/1000,top:trip.top,avg:trip.moving?trip.dist/trip.moving*3.6:0,min:trip.moving/60,
-    bat:(trip.startBat>1&&S.v>1)?Math.round((trip.startBat-S.v)/(54.6-39)*100):null});trips=trips.slice(0,30);store.set('trips',trips)}
+  if(trip&&trip.dist>100){const h=new Date(trip.start).getHours();
+    const t={id:trip.id,start:trip.start,end:Date.now(),km:trip.dist/1000,top:trip.top,avg:trip.moving?trip.dist/trip.moving*3.6:0,min:trip.moving/60,
+      bat:(trip.startBat>1&&S.v>1)?Math.round((trip.startBat-S.v)/(54.6-39)*100):null,v0:trip.startBat>1?+trip.startBat.toFixed(1):null,v1:S.v>1?+S.v.toFixed(1):null,
+      lean:Math.round(trip.leanMax),night:h>=21||h<5,trk:trip.pts.length>1};
+    trips.unshift(t);trips=trips.slice(0,500);store.set('trips',trips);
+    if(t.trk)IDB.put('tracks',t.id,trip.pts).catch(()=>{});
+    addOdo(t.km);checkBadges();}
   trip=null;stillSince=0;renderTrip();renderTrips();render();
 }
 function renderTrips(){
   $('trips').innerHTML=trips.length?trips.map(t=>{const d=new Date(t.start);
-    return '<div class="trip"><b>'+esc(d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' · '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))+'</b><span>'+
+    return '<div class="trip" data-tid="'+esc(t.id||'')+'"><b>'+esc(d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' · '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))+'</b><span>'+
       num(t.km,1)+' km · Ø '+Math.round(t.avg)+' · Top '+Math.round(t.top)+(Number.isFinite(t.bat)?' · '+t.bat+' %':'')+'</span></div>'}).join(''):
     '<div class="empty">Noch keine Fahrten gespeichert.</div>';
+  $('trips').querySelectorAll('[data-tid]').forEach(el=>el.onclick=()=>{const t=trips.find(x=>x.id===el.dataset.tid);if(t)openTrip(t)});
 }
 function gps(on){
   if(gpsId!==null){navigator.geolocation.clearWatch(gpsId);gpsId=null}
@@ -1376,9 +1566,12 @@ function otaStatus(){$('fwGo').disabled=!fwOk||!otaC||otaRun;if(S.ota&&!otaRun)$
 $('fwGo').onclick=async()=>{
   if(!fwOk||!otaC||otaRun)return;
   if(!confirm('Firmware „'+fwFile.name+'“ aufspielen? Roller nicht ausschalten und die App offen lassen.'))return;
-  otaRun=true;otaStatus();
+  await otaSend(new Uint8Array(await fwFile.arrayBuffer()));
+};
+async function otaSend(buf){
+  if(!otaC||otaRun)return;
+  otaRun=true;otaStatus();if(typeof renderFwInfo==='function')renderFwInfo();
   try{
-    const buf=new Uint8Array(await fwFile.arrayBuffer());
     await send('O'+buf.length);await new Promise(r=>setTimeout(r,500));
     if(S.ota==='kein platz')throw new Error('kein Platz – Partition Scheme „Minimal SPIFFS“ wählen');
     const CH=180;
@@ -1391,7 +1584,7 @@ $('fwGo').onclick=async()=>{
     setTimeout(()=>{$('fwMsg').textContent=S.ota&&S.ota!=='läuft'&&S.ota!=='ok'?'Update fehlgeschlagen: '+S.ota:'Fertig. Der ESP32 startet neu – danach neu verbinden.'},1800);
   }catch(e){$('fwMsg').textContent='Update fehlgeschlagen: '+(e.message||e);send('OA')}
   otaRun=false;otaStatus();
-};
+}
 
 /* ---------- Begrüßung ---------- */
 function hello(real){
@@ -1408,7 +1601,7 @@ $('hello').onclick=()=>$('hello').classList.remove('on');
 /* ---------- Speicher für Songs (IndexedDB – localStorage ist zu klein) ---------- */
 const IDB={p:null,
   open(){return this.p||(this.p=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('Kein Speicher verfügbar'));
-    const r=indexedDB.open('nova',1);r.onupgradeneeded=()=>{const d=r.result;['audio','shows'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};
+    const r=indexedDB.open('nova',2);r.onupgradeneeded=()=>{const d=r.result;['audio','shows','tracks','tele'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n)})};
     r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
   async op(st,mode,fn){const d=await this.open();return new Promise((res,rej)=>{const tx=d.transaction(st,mode),q=fn(tx.objectStore(st));
     tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error||new Error('Speicherfehler'));tx.onabort=()=>rej(tx.error||new Error('Speicher voll?'))})},
@@ -1486,7 +1679,7 @@ async function playShow(meta){
   if(!(cmd||demo)){toast('Erst verbinden oder Demo starten.');return}
   try{toast('Lade „'+meta.name+'“ …');const d=await loadShow(meta);
     if(showOn)showStop();
-    P.buf=d.buf;P.ev=d.ev;P.fx=d.fx;P.name=meta.name;P.onEnd=()=>showStop();playingId=meta.id;
+    P.buf=d.buf;P.ev=d.ev;P.fx=d.fx;P.name=meta.name;{const sp=store.get('showPlays',{});sp[meta.id]=(sp[meta.id]||0)+1;store.set('showPlays',sp)}P.onEnd=()=>showStop();playingId=meta.id;
     if(!startEngine())return;P.play(0);
     $('npName').textContent=meta.name;$('nowp').classList.add('on');document.body.classList.add('np');renderShows();render();
   }catch(e){toast(e.message||'Show konnte nicht geladen werden.')}
@@ -1648,16 +1841,697 @@ $('seSave').onclick=async()=>{
     try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
     const meta={id:se.id,name,song:se.song,dur:P.dur(),n:se.ev.filter(e=>e.l.some(Boolean)).length,f:se.fx.length};
     const i=shows.findIndex(x=>x.id===se.id);if(i>=0)shows[i]=meta;else shows.unshift(meta);store.set('shows',shows);
-    seDirty=false;toast('„'+name+'“ gespeichert');closeShowEd()}
+    seDirty=false;toast('„'+name+'“ gespeichert');closeShowEd();checkBadges()}
   catch(e){toast('Speichern ging nicht: '+(e.message||e))}};
 $('seDel').onclick=async()=>{if(!se||!confirm('Show „'+($('seName').value||se.name)+'“ mit Song löschen?'))return;
   try{await IDB.del('audio',se.id);await IDB.del('shows',se.id)}catch(e){}
   shows=shows.filter(x=>x.id!==se.id);store.set('shows',shows);seDirty=false;closeShowEd();toast('Show gelöscht')};
 
+/* ================= Neue Funktionen: Grundlagen ================= */
+const NAT=window.novaNative||null;
+const hasCap=c=>!!(window.NOVA_CAPS&&window.NOVA_CAPS.includes(c));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pctOfV=v=>Math.round(clamp((v-39)/(54.6-39),0,1)*100);
+const vOfPct=p=>39+(54.6-39)*p/100;
+const fmtDur=min=>{min=Math.round(min||0);return min<60?min+' min':Math.floor(min/60)+' h '+String(min%60).padStart(2,'0')+' min'};
+const dstr=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'});
+const tstr=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+
+/* Vollbild-Blatt, das von unten hereinfährt */
+function sheet(id,title){
+  let el=$(id);
+  if(!el){el=document.createElement('div');el.className='full';el.id=id;
+    el.innerHTML='<div class="fhead"><button class="circ" data-x aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button><b></b><span style="width:38px"></span></div><div class="shb"></div>';
+    document.body.appendChild(el);el.querySelector('[data-x]').onclick=()=>closeSheet(el)}
+  el._onClose=null;el.querySelector('.fhead b').textContent=title;el.scrollTop=0;
+  requestAnimationFrame(()=>el.classList.add('open'));return el.querySelector('.shb')}
+function closeSheet(el){el=typeof el==='string'?$(el):el;if(!el)return;el.classList.remove('open');const f=el._onClose;el._onClose=null;if(f)f()}
+function onSheetClose(id,f){const el=$(id);if(el)el._onClose=f}
+
+/* Datei teilen oder herunterladen */
+const b64enc=s=>{const u=typeof s==='string'?new TextEncoder().encode(s):new Uint8Array(s);let r='';for(let i=0;i<u.length;i+=0x8000)r+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(r)};
+const b64dec=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function shareFile(name,mime,data){
+  if(NAT&&hasCap('share')){try{await NAT('share',{name,mime,b64:b64enc(data)});return}catch(e){toast('Teilen ging nicht: '+(e.message||e));return}}
+  try{const f=new File([data],name,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
+const fileStamp=t=>{const d=new Date(t||Date.now()),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'_'+p(d.getHours())+'-'+p(d.getMinutes())};
+
+/* Linien-Diagramm (SVG) */
+function lineChart(svg,series,opt){
+  opt=opt||{};const W=300,H=120,L=28,B=16;
+  const all=series.flatMap(s=>s.pts);if(all.length<2){svg.innerHTML='<text x="150" y="64" fill="#5c626b" font-size="11" text-anchor="middle">Noch keine Daten</text>';return}
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;all.forEach(p=>{if(p[0]<x0)x0=p[0];if(p[0]>x1)x1=p[0];if(p[1]<y0)y0=p[1];if(p[1]>y1)y1=p[1]});
+  if(opt.y0!=null)y0=opt.y0;if(opt.y1!=null)y1=opt.y1;if(y1-y0<1e-6){y1+=1;y0-=1}if(x1-x0<1e-6)x1=x0+1;
+  const X=x=>L+(x-x0)/(x1-x0)*(W-L-4),Y=y=>4+(1-(y-y0)/(y1-y0))*(H-B-8);
+  let h='';for(let i=0;i<=2;i++){const yv=y0+(y1-y0)*i/2,yy=Y(yv);h+='<line x1="'+L+'" x2="'+W+'" y1="'+yy.toFixed(1)+'" y2="'+yy.toFixed(1)+'" stroke="#24282d" stroke-width="1"/><text x="'+(L-4)+'" y="'+(yy+3).toFixed(1)+'" fill="#5c626b" font-size="9" text-anchor="end">'+(opt.fy?opt.fy(yv):Math.round(yv))+'</text>'}
+  if(opt.fx){h+='<text x="'+L+'" y="'+(H-3)+'" fill="#5c626b" font-size="9">'+opt.fx(x0)+'</text><text x="'+W+'" y="'+(H-3)+'" fill="#5c626b" font-size="9" text-anchor="end">'+opt.fx(x1)+'</text>'}
+  series.forEach(s=>{if(s.pts.length<2)return;const step=Math.max(1,Math.floor(s.pts.length/400));let d='';
+    for(let i=0;i<s.pts.length;i+=step){const p=s.pts[i];d+=(d?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)}
+    if(s.fill)h+='<path d="'+d+'L'+X(s.pts[s.pts.length-1][0]).toFixed(1)+' '+Y(y0)+'L'+X(s.pts[0][0]).toFixed(1)+' '+Y(y0)+'Z" fill="'+s.color+'" fill-opacity=".14"/>';
+    h+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>'});
+  svg.innerHTML=h}
+
+/* Karte (OpenStreetMap-Kacheln, per Filter dunkel gefärbt) */
+const TILE='https://tile.openstreetmap.org/';
+const tileCache=new Map();
+function proj(lat,lon,z){const s=256*Math.pow(2,z),sn=Math.sin(clamp(lat,-85,85)*Math.PI/180);return[(lon+180)/360*s,(0.5-Math.log((1+sn)/(1-sn))/(4*Math.PI))*s]}
+function valColor(v){v=clamp(v,0,1);const a=[31,60,120],b=[76,141,255],c=[255,255,255];let p,q,k;if(v<.5){p=a;q=b;k=v*2}else{p=b;q=c;k=(v-.5)*2}
+  return'rgb('+p.map((x,i)=>Math.round(x+(q[i]-x)*k)).join(',')+')'}
+function mapView(box,lines){   // lines: [[{la,lo,c}]] – c = 0..1 für die Farbe
+  box.innerHTML='<canvas class="tl"></canvas><canvas class="ln"></canvas><div class="zb"><button data-z="1" aria-label="Näher">+</button><button data-z="-1" aria-label="Weiter weg">−</button></div><div class="att">© OpenStreetMap-Mitwirkende</div>';
+  const tc=box.querySelector('.tl'),cv=box.querySelector('.ln'),tx2=tc.getContext('2d'),ctx=cv.getContext('2d');
+  const pts=lines.flat();if(!pts.length){box.insertAdjacentHTML('beforeend','<div class="noaud" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--dim)">Keine GPS-Punkte</div>');return}
+  let la0=90,la1=-90,lo0=180,lo1=-180;pts.forEach(p=>{la0=Math.min(la0,p.la);la1=Math.max(la1,p.la);lo0=Math.min(lo0,p.lo);lo1=Math.max(lo1,p.lo)});
+  const r=box.getBoundingClientRect(),W=r.width,H=r.height;let z=17;
+  while(z>3){const a=proj(la1,lo0,z),b=proj(la0,lo1,z);if(b[0]-a[0]<W-50&&b[1]-a[1]<H-50)break;z--}
+  const c0=proj((la0+la1)/2,(lo0+lo1)/2,z);let cx=c0[0],cy=c0[1],raf=0;
+  const draw=()=>{raf=0;const dpr=Math.min(2,devicePixelRatio||1),w=box.clientWidth,h=box.clientHeight;
+    [cv,tc].forEach(c=>{c.width=w*dpr;c.height=h*dpr});ctx.setTransform(dpr,0,0,dpr,0,0);tx2.setTransform(dpr,0,0,dpr,0,0);
+    tx2.fillStyle='#f2efe9';tx2.fillRect(0,0,w,h);const n=Math.pow(2,z),ox=cx-w/2,oy=cy-h/2;
+    for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+w)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+h)/256);ty++){
+      if(ty<0||ty>=n)continue;const key=z+'/'+(((tx%n)+n)%n)+'/'+ty;let im=tileCache.get(key);
+      if(!im){im=new Image();im.referrerPolicy='strict-origin-when-cross-origin';im.onload=()=>{if(!raf)raf=requestAnimationFrame(draw)};im.src=TILE+key+'.png';tileCache.set(key,im);if(tileCache.size>400)tileCache.delete(tileCache.keys().next().value)}
+      if(im.complete&&im.naturalWidth)tx2.drawImage(im,tx*256-ox,ty*256-oy,256,256)}
+    ctx.lineCap='round';ctx.lineJoin='round';
+    lines.forEach(l=>{let pp=null;l.forEach(p=>{const q=proj(p.la,p.lo,z),x=q[0]-ox,y=q[1]-oy;
+      if(pp){ctx.strokeStyle=valColor(p.c);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pp[0],pp[1]);ctx.lineTo(x,y);ctx.stroke()}pp=[x,y]})});
+    const s0=lines[0]&&lines[0][0],e0=lines.length===1&&lines[0][lines[0].length-1];
+    [[s0,'#fff'],[e0,'#4c8dff']].forEach(([p,col])=>{if(!p)return;const q=proj(p.la,p.lo,z);ctx.fillStyle=col;ctx.fillRect(q[0]-ox-5,q[1]-oy-5,10,10)})};
+  const zoom=(d,fx,fy)=>{const nz=clamp(z+d,3,18);if(nz===z)return;const w=box.clientWidth,h=box.clientHeight;fx=fx==null?w/2:fx;fy=fy==null?h/2:fy;
+    const wx=cx-w/2+fx,wy=cy-h/2+fy,k=Math.pow(2,nz-z);cx=wx*k-fx+w/2;cy=wy*k-fy+h/2;z=nz;draw()};
+  box.querySelectorAll('[data-z]').forEach(b=>b.onclick=e=>{e.stopPropagation();zoom(+b.dataset.z)});
+  let drag=null;const ps=new Map();
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ps.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,cx,cy,d:null}});
+  cv.addEventListener('pointermove',e=>{if(!drag||!ps.has(e.pointerId))return;ps.set(e.pointerId,[e.clientX,e.clientY]);
+    if(ps.size===2){const [a,b]=[...ps.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(drag.d==null)drag.d=d;else if(d/drag.d>1.5){drag.d=d;zoom(1)}else if(d/drag.d<0.66){drag.d=d;zoom(-1)}return}
+    cx=drag.cx-(e.clientX-drag.x);cy=drag.cy-(e.clientY-drag.y);if(!raf)raf=requestAnimationFrame(draw)});
+  const up=e=>{ps.delete(e.pointerId);if(!ps.size)drag=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();const r2=cv.getBoundingClientRect();zoom(e.deltaY<0?1:-1,e.clientX-r2.left,e.clientY-r2.top)},{passive:false});
+  draw()}
+
+/* ================= Licht: Profile, Timer, Finden, Video, Startampel ================= */
+const PIC={building:'<svg class="ic"><use href="#i-building"/></svg>',moon:'<svg class="ic"><use href="#i-moon"/></svg>',sparkles:'<svg class="ic"><use href="#i-sparkles"/></svg>',parking:'<svg class="ic"><use href="#i-parking"/></svg>',star:'<svg class="ic"><use href="#i-star"/></svg>'};
+function defProfiles(){return[
+  {id:'p1',name:'Stadt',ic:'building',s:{mode:9,bright:100,tempo:380,brakeEn:true,turnEn:true,armed:false,fade:80,acc:false,street:true}},
+  {id:'p2',name:'Nacht',ic:'moon',s:{mode:8,bright:100,tempo:380,brakeEn:true,turnEn:true,armed:false,fade:80,acc:true,street:true}},
+  {id:'p3',name:'Show',ic:'sparkles',s:{mode:4,bright:100,tempo:300,brakeEn:false,turnEn:false,armed:false,fade:40,acc:false,street:false}},
+  {id:'p4',name:'Parken',ic:'parking',s:{mode:0,bright:60,tempo:380,brakeEn:true,turnEn:true,armed:true,fade:120,acc:false,street:false}}]}
+let profiles=(store.get('profiles',null)||defProfiles()).filter(p=>p&&p.s&&typeof p.name==='string');
+function renderProfiles(){
+  const on=store.get('profOn','');
+  $('profs').innerHTML=profiles.map((p,i)=>'<button class="pf'+(p.id===on?' on':'')+'" data-pi="'+i+'">'+(PIC[p.ic]||PIC.star)+esc(p.name)+'<span class="x" data-px="'+i+'" aria-label="Entfernen">×</span></button>').join('')+
+    '<button class="pf add" id="profAdd"><svg class="ic"><use href="#i-plus"/></svg>Aktuelles speichern</button>';
+  $('profs').querySelectorAll('[data-pi]').forEach(b=>b.onclick=e=>{
+    if(e.target.dataset.px!==undefined){if(confirm('Profil „'+profiles[+e.target.dataset.px].name+'“ löschen?')){profiles.splice(+e.target.dataset.px,1);store.set('profiles',profiles);renderProfiles()}return}
+    applyProfile(profiles[+b.dataset.pi])});
+  $('profAdd').onclick=()=>{const n=(prompt('Name für das Profil:','Mein Profil')||'').trim().slice(0,18);if(!n)return;
+    profiles.push({id:'p'+Date.now().toString(36),name:n,ic:'star',s:{mode:S.mode>23?0:S.mode,bright:S.bright,tempo:S.tempo,brakeEn:S.brakeEn,turnEn:S.turnEn,armed:S.armed,fade:S.fade,acc:S.acc,street:cfg.street}});
+    store.set('profiles',profiles);renderProfiles();toast('Profil „'+n+'“ gespeichert')};
+}
+function applyProfile(p){
+  const s=p.s;if(!(cmd||demo)){toast('Erst verbinden oder Demo starten.');return}
+  S.bright=clamp(s.bright,5,100);S.tempo=clamp(s.tempo,200,700);S.brakeEn=!!s.brakeEn;S.turnEn=!!s.turnEn;S.armed=!!s.armed;S.fade=clamp(s.fade||0,0,300);S.acc=!!s.acc;
+  ['h'+S.bright,'t'+S.tempo,'B'+(+S.brakeEn),'K'+(+S.turnEn),'D'+(+S.armed),'f'+S.fade,'A'+(+S.acc)].forEach(c=>send(c));
+  cfg.street=!!s.street;saveCfg();$('sStreet').checked=cfg.street;if(!cfg.street)street=false;
+  pick(clamp(s.mode,0,23),true);store.set('profOn',p.id);renderProfiles();render();toast('Profil „'+p.name+'“');vib([8,40,8])}
+$('profEdit').onclick=()=>{const c=$('profCard').classList.toggle('editing');$('profEdit').textContent=c?'Fertig':'Bearbeiten'};
+
+/* ---------- Timer ---------- */
+let timerEnd=0,timerSeen=0;
+function timerLeft(){return timerEnd?Math.max(0,Math.round((timerEnd-Date.now())/1000)):0}
+$('aTimer').onclick=()=>{
+  const b=sheet('shTimer','Timer');
+  b.innerHTML='<p class="mut small" style="margin-bottom:14px">Das Licht geht nach der Zeit von selbst aus – auch wenn das Handy weg ist.</p>'+
+    '<div class="chips2">'+[1,5,10,15,30,60].map(m=>'<button class="chip2" data-tm="'+m+'">'+m+' min</button>').join('')+'</div>'+
+    '<div class="bigval" id="tmBig">–</div><div class="center mut small" id="tmSub"></div><div class="btnrow"><button class="btn" id="tmOff"><svg class="ic"><use href="#i-x"/></svg>Timer aus</button></div>';
+  b.querySelectorAll('[data-tm]').forEach(x=>x.onclick=()=>{if(!(cmd||demo)){toast('Erst verbinden.');return}const sec=+x.dataset.tm*60;send('T'+sec);timerEnd=Date.now()+sec*1000;
+    if(S.mode===0)toast('Timer läuft – jetzt ein Licht einschalten.');vib(10);renderTimer()});
+  $('tmOff').onclick=()=>{send('T0');timerEnd=0;renderTimer()};renderTimer()};
+function renderTimer(){
+  if(S.timer&&S.timer!==timerSeen){timerSeen=S.timer;timerEnd=Date.now()+S.timer*1000}
+  const l=timerLeft();if(timerEnd&&!l){timerEnd=0;if(demo&&S.mode!==0)pick(0,true)}
+  const txt=l?Math.floor(l/60)+':'+String(l%60).padStart(2,'0'):'';
+  $('tmTag').textContent=l?'Timer '+txt:'';$('tmTag').classList.toggle('on',!!l);
+  $('aTimerT').textContent=l?txt:'Timer';$('aTimer').classList.toggle('on',!!l);
+  if($('tmBig')){$('tmBig').innerHTML=l?txt:'–';$('tmSub').textContent=l?'Licht geht um '+tstr(Date.now()+l*1000)+' aus':'Kein Timer aktiv'}}
+
+/* ---------- Roller finden (Signalstärke) ---------- */
+let rdLoop=null,rdSound=false,rdAvg=null,rdCtx=null;
+$('aFind').onclick=()=>{
+  const b=sheet('shFind','Roller finden');
+  b.innerHTML='<div class="radar" id="rdr"><i></i><i></i><i></i><div class="core" id="rdCore"><svg class="ic"><use href="#i-scooter"/></svg></div></div>'+
+    '<div class="bigval" id="rdV">–</div><div class="center mut" id="rdT">Suche …</div>'+
+    '<div class="btnrow"><button class="btn w" id="rdBlink"><svg class="ic"><use href="#i-bulb"/></svg>Lichter blinken</button><button class="btn" id="rdSnd"><svg class="ic"><use href="#i-volume"/></svg><span>Ton an</span></button></div>'+
+    '<p class="hint2" id="rdH">Je näher du kommst, desto schneller pulsiert der Kreis.</p>';
+  $('rdBlink').onclick=()=>{if(cmd||demo){pick(14,true)}else toast('Nicht verbunden.')};
+  $('rdSnd').onclick=()=>{rdSound=!rdSound;$('rdSnd').lastElementChild.textContent=rdSound?'Ton aus':'Ton an';$('rdSnd').classList.toggle('w',rdSound);if(rdSound&&!rdCtx){try{rdCtx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}};
+  const can=demo||(dev&&typeof dev.readRSSI==='function');
+  if(!can)$('rdH').textContent='Die Signalstärke gibt es nur in der NOVA-App für iPhone. Hier hilft „Lichter blinken“.';
+  rdAvg=null;clearInterval(rdLoop);
+  rdLoop=setInterval(async()=>{
+    let rssi=null;
+    if(demo)rssi=-60+Math.sin(performance.now()/2500)*25;
+    else if(cmd&&dev&&dev.readRSSI){try{rssi=await dev.readRSSI()}catch(e){}}
+    else if(cfg.autoConn&&!cmd)autoConnect();
+    $('rdr').classList.toggle('live',rssi!=null);
+    if(rssi==null){$('rdV').textContent='–';$('rdT').textContent=cmd?'Signal wird gelesen …':'Nicht verbunden – geh in die Nähe, dann verbindet NOVA.';return}
+    rdAvg=rdAvg==null?rssi:rdAvg*.6+rssi*.4;
+    const q=clamp((rdAvg+95)/55,0,1),m=Math.pow(10,(-59-rdAvg)/(10*2.4));
+    $('rdV').innerHTML=(m<1?'&lt; 1':m<10?num(m,1):Math.round(m))+'<small>m</small>';
+    $('rdT').textContent=(q>.8?'Ganz nah!':q>.6?'Nah':q>.35?'In der Nähe':'Weit weg')+' · '+Math.round(rdAvg)+' dBm';
+    $('rdCore').style.transform='scale('+(0.7+q*.5).toFixed(2)+')';
+    document.querySelectorAll('#rdr i').forEach(x=>x.style.animationDuration=(2.6-q*1.9).toFixed(2)+'s');
+    if(rdSound&&rdCtx){try{const o=rdCtx.createOscillator(),g=rdCtx.createGain();o.frequency.value=440+q*660;g.gain.value=.06;o.connect(g).connect(rdCtx.destination);o.start();o.stop(rdCtx.currentTime+.08)}catch(e){}}
+  },700);
+  onSheetClose('shFind',()=>{clearInterval(rdLoop);rdLoop=null})};
+
+/* ---------- Countdown (Video-Modus) ---------- */
+let cdTimer=null;
+function beep(f,d){try{const c=beep.c||(beep.c=new (window.AudioContext||window.webkitAudioContext)()),o=c.createOscillator(),g=c.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+d)}catch(e){}}
+function countdown(n,sub,done){
+  const el=$('count');el.classList.add('on');$('countS').textContent=sub||'';let k=n;
+  const show=()=>{const b=$('countN');b.textContent=k;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');beep(k?660:1320,k?.08:.3);vib(k?15:[40,40,40])};
+  show();clearInterval(cdTimer);
+  cdTimer=setInterval(()=>{k--;if(k>0){show();return}clearInterval(cdTimer);$('countN').textContent='LOS';beep(1320,.3);vib([40,40,40]);setTimeout(()=>el.classList.remove('on'),450);done()},1000);
+  $('countX').onclick=()=>{clearInterval(cdTimer);el.classList.remove('on')}}
+function syncFlash(){if(cmd)send('L9999');directL=[1,1,1,1];const was=S.mode;if(!cmd){S.mode=-1;setMode(16)}
+  setTimeout(()=>{if(cmd)send('L0000');directL=[0,0,0,0];if(!cmd)setMode(was>=0?0:0)},180)}
+$('aVideo').onclick=()=>{
+  const b=sheet('shVideo','Video-Modus');
+  const opts='<option value="none">nur Sync-Blitz</option>'+[13,22,4,5,6,7,11,17,18,19,20,21,8].map(m=>'<option value="m'+m+'">'+NAMES[m]+'</option>').join('')+
+    shows.map(x=>'<option value="s'+esc(x.id)+'">Show: '+esc(x.name)+'</option>').join('');
+  b.innerHTML='<p class="mut small" style="margin-bottom:6px">Handy-Kamera starten, dann hier „Los“. Nach dem Countdown blitzen alle Lichter kurz – daran legst du beim Schneiden Video und Telemetrie übereinander.</p>'+
+    '<div class="card scard">'+
+    '<div class="srow"><div class="ico"><svg class="ic"><use href="#i-sparkles"/></svg></div><div class="stx"><b>Danach starten</b></div><div class="srt"><select class="sel" id="vdWhat">'+opts+'</select><svg class="ic chev"><use href="#i-chevron-right"/></svg></div></div>'+
+    '<div class="srow"><div class="ico"><svg class="ic"><use href="#i-clock"/></svg></div><div class="stx"><b>Countdown</b></div><div class="srt"><select class="sel" id="vdN"><option>3</option><option selected>5</option><option>10</option></select><svg class="ic chev"><use href="#i-chevron-right"/></svg></div></div>'+
+    '<div class="srow"><div class="ico"><svg class="ic"><use href="#i-bolt"/></svg></div><div class="stx"><b>Sync-Blitz</b><small>Alle Lichter blitzen bei 0 einmal.</small></div><div class="srt"><input type="checkbox" class="sw" id="vdFlash" checked></div></div>'+
+    '<div class="srow"><div class="ico"><svg class="ic"><use href="#i-chart-line"/></svg></div><div class="stx"><b>Telemetrie aufnehmen</b><small>Tempo, Schräglage, G-Kraft – startet genau beim Blitz.</small></div><div class="srt"><input type="checkbox" class="sw" id="vdTele" checked></div></div>'+
+    '</div><div class="btnrow"><button class="btn b" id="vdGo" style="height:54px;font-size:16px"><svg class="ic"><use href="#i-video"/></svg>Los</button></div>';
+  $('vdGo').onclick=()=>{
+    if(!(cmd||demo)){toast('Erst verbinden oder Demo starten.');return}
+    const what=$('vdWhat').value,n=+$('vdN').value,fl=$('vdFlash').checked,te=$('vdTele').checked;
+    closeSheet('shVideo');
+    countdown(n,'Kamera läuft?',()=>{
+      if(fl)syncFlash();if(te&&!tele)teleStart('Video '+tstr(Date.now()));
+      setTimeout(()=>{if(what[0]==='m')pick(+what.slice(1),true);else if(what[0]==='s'){const m=shows.find(x=>x.id===what.slice(1));if(m)playShow(m)}},fl?450:0)});
+  }};
+
+/* ---------- Startampel ---------- */
+let race=null,raceRaf=0;
+const raceBest=()=>store.get('race',{react:null,t25:null});
+$('aRace').onclick=()=>{
+  const b=sheet('shRace','Startampel');const rb=raceBest();
+  b.innerHTML='<p class="mut small">Wie in der Formel 1: Die Lichter gehen nacheinander an – gehen alle aus, heißt es LOS. Die App misst deine Reaktion und die Zeit bis 25 km/h.</p>'+
+    '<div class="rlights" id="rl"><i></i><i></i><i></i><i></i></div><div class="center" style="font:600 18px var(--disp);min-height:24px" id="rcMsg"></div>'+
+    '<div class="btnrow"><button class="btn b" id="rcGo" style="height:54px;font-size:16px"><svg class="ic"><use href="#i-flag-3"/></svg>Start</button></div>'+
+    '<div class="res"><div><small>Reaktion</small><b id="rcR">–</b></div><div><small>0–25 km/h</small><b id="rcT">–</b></div><div><small>Top</small><b id="rcV">–</b></div></div>'+
+    '<div class="card" style="margin-top:12px;padding:4px 16px"><div class="rec2"><span>Beste Reaktion</span><b id="rcBR">'+(rb.react?num(rb.react,3)+' s':'–')+'</b></div><div class="rec2"><span>Beste 0–25 km/h</span><b id="rcBT">'+(rb.t25?num(rb.t25,1)+' s':'–')+'</b></div></div>'+
+    '<p class="hint2">Reaktion braucht den kalibrierten Bewegungssensor, 0–25 km/h den GPS-Tacho. Nur auf abgesperrtem Gelände!</p>';
+  $('rcGo').onclick=raceStart;onSheetClose('shRace',()=>{cancelAnimationFrame(raceRaf);if(race&&!race.liveWas&&cmd)send('M0');race=null})};
+function raceStart(){
+  if(!(cmd||demo)){toast('Erst verbinden oder Demo starten.');return}
+  const liveWas=!!S.live;if(cmd&&!liveWas)send('M1');if(demo)S.live=true;
+  pick(23,true);const p0=performance.now();
+  race={p0,go:p0+4840,wallGo:Date.now()+4840,react:null,t25:null,top:0,state:'wait',liveWas,early:false};
+  ['rcR','rcT','rcV'].forEach(i=>$(i).textContent='–');$('rcMsg').textContent='Bereit …';$('rcGo').disabled=true;
+  const tick=()=>{if(!race)return;const t=performance.now()-race.p0,ls=[...document.querySelectorAll('#rl i')];
+    ls.forEach((x,i)=>x.classList.toggle('on',t<4800&&t>=i*1000));$('rl').classList.toggle('go',t>=4800);
+    if(t>=4800&&race.state==='wait'){race.state='run';$('rcMsg').textContent='LOS!';vib(30)}
+    if(demo&&race.state==='run'&&!race.react&&t>4800+230+Math.random()*150){race.react=(t-4840)/1000;$('rcR').textContent=num(race.react,3)+' s'}
+    if(race.state==='run'&&performance.now()-race.go>20000)raceEnd();
+    raceRaf=requestAnimationFrame(tick)};
+  tick()}
+function raceLive(){
+  if(!race||race.state==='done')return;const now=performance.now();
+  if((S.gF||0)>0.12){
+    if(race.state==='wait'&&now<race.go-120&&!race.early){race.early=true;$('rcMsg').textContent='Frühstart!';vib([80,40,80])}
+    else if(race.state==='run'&&!race.react&&!race.early){race.react=(now-race.go)/1000;$('rcR').textContent=num(race.react,3)+' s'}}}
+function raceSpeed(v,now){
+  if(!race||race.state!=='run'||v==null)return;race.top=Math.max(race.top,v);$('rcV').textContent=Math.round(race.top)+' km/h';
+  if(!race.t25&&v>=25){race.t25=(now-race.wallGo)/1000;$('rcT').textContent=num(race.t25,1)+' s';raceEnd()}}
+function raceEnd(){
+  if(!race||race.state==='done')return;race.state='done';$('rcGo').disabled=false;
+  const rb=raceBest();let rec=false;
+  if(race.react&&!race.early&&race.react>0.05&&(!rb.react||race.react<rb.react)){rb.react=race.react;rec=true}
+  if(race.t25&&(!rb.t25||race.t25<rb.t25)){rb.t25=race.t25;rec=true;meas.t25l=race.t25;if(!meas.t25b||race.t25<meas.t25b)meas.t25b=race.t25;store.set('meas',meas)}
+  store.set('race',rb);if($('rcBR')){$('rcBR').textContent=rb.react?num(rb.react,3)+' s':'–';$('rcBT').textContent=rb.t25?num(rb.t25,1)+' s':'–'}
+  $('rcMsg').textContent=race.early?'Frühstart – nochmal!':rec?'Neuer Rekord!':'Fertig';if(rec)vib([20,60,20,60,20]);
+  if(!race.liveWas&&cmd)send('M0');checkBadges();render()}
+setInterval(()=>{if(race&&race.state==='run'&&!race.react&&!demo&&performance.now()-race.go>8000&&!race.t25&&race.top<3)raceEnd()},1000);
+
+/* ---------- Licht-Einstellungen am Roller ---------- */
+function bindLightSettings(){
+  pct($('fadeR'));
+  $('fadeR').oninput=()=>{pct($('fadeR'));$('fadeV').textContent=$('fadeR').value+' ms'};
+  $('fadeR').onchange=()=>{S.fade=+$('fadeR').value;send('f'+S.fade);render()};
+  $('sAcc').onchange=()=>{S.acc=$('sAcc').checked;send('A'+(S.acc?1:0));if(S.acc&&!S.cal&&cmd)toast('Dafür den Bewegungssensor kalibrieren (Mehr → Bewegungssensor).')};
+  $('welS').onchange=()=>{S.wel=+$('welS').value;send('w'+S.wel)};
+  $('byeS').onchange=()=>{S.bye=+$('byeS').value;send('g'+S.bye)};
+}
+function renderLightSettings(){
+  if(document.activeElement!==$('fadeR')){$('fadeR').value=S.fade;pct($('fadeR'));$('fadeV').textContent=S.fade+' ms'}
+  $('sAcc').checked=!!S.acc;if(document.activeElement!==$('welS'))$('welS').value=S.wel;if(document.activeElement!==$('byeS'))$('byeS').value=S.bye}
+
+/* ================= Stats: Fahrten, Karte, Laden, Akku, Rekorde, Erfolge, Rückblick, Wartung, Telemetrie ================= */
+
+/* ---------- Kilometerstand & Wartung ---------- */
+const odoGet=()=>+store.get('odo',0)||0;
+function addOdo(km){store.set('odo',odoGet()+km);renderMaint()}
+const MAINT0=[{id:'m1',name:'Reifendruck prüfen',every:150},{id:'m2',name:'Bremsen prüfen',every:300},{id:'m3',name:'Schrauben nachziehen',every:500},{id:'m4',name:'Reifen ansehen',every:1000}];
+let maint=(store.get('maint',null)||MAINT0.map(m=>Object.assign({last:0},m))).filter(m=>m&&m.every>0);
+function maintDue(){const o=odoGet();return maint.filter(m=>o-m.last>=m.every)}
+function renderMaint(){
+  const o=odoGet();$('odoV').textContent=num(o,0)+' km';
+  $('maintList').innerHTML=maint.map((m,i)=>{const used=o-m.last,p=clamp(used/m.every,0,1),due=used>=m.every;
+    return '<div class="mt'+(due?' due':'')+'"><div class="h">'+esc(m.name)+'<small>'+(due?'fällig':'in '+Math.max(0,Math.round(m.every-used))+' km')+'</small><button data-md="'+i+'">Erledigt</button></div><div class="track"><div style="width:'+(p*100).toFixed(0)+'%"></div></div></div>'}).join('')||'<div class="empty">Keine Erinnerungen.</div>';
+  $('maintList').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{const m=maint[+b.dataset.md];m.last=odoGet();store.set('maint',maint);store.set('maintDone',(store.get('maintDone',0)||0)+1);renderMaint();checkBadges();toast('„'+m.name+'“ erledigt')});
+  const d=maintDue();$('maintBox').classList.toggle('on',d.length>0&&store.get('maintHide','')!==d.map(m=>m.id+m.last).join());
+  if(d.length)$('maintTxt').textContent=d.map(m=>m.name).join(', ');
+}
+$('maintGo').onclick=()=>{store.set('maintHide',maintDue().map(m=>m.id+m.last).join());document.querySelector('.tabbar [data-v="stats"]').click();setTimeout(()=>$('maintCard').scrollIntoView({behavior:'smooth',block:'center'}),350);renderMaint()};
+$('maintAdd').onclick=()=>{const n=(prompt('Was soll erinnert werden?','Kette ölen')||'').trim().slice(0,30);if(!n)return;const e=+prompt('Alle wie viele Kilometer?','200');if(!(e>0))return;
+  maint.push({id:'m'+Date.now().toString(36),name:n,every:Math.round(e),last:odoGet()});store.set('maint',maint);renderMaint()};
+$('odoSet').onclick=()=>{const v=prompt('Kilometerstand am Roller (Display):',Math.round(odoGet()));if(v==null)return;const k=parseFloat(String(v).replace(',','.'));if(!(k>=0))return;
+  const diff=k-odoGet();maint.forEach(m=>m.last=Math.max(0,m.last+diff));store.set('odo',k);store.set('maint',maint);renderMaint()};
+
+/* ---------- Fahrt im Detail ---------- */
+async function openTrip(t){
+  const b=sheet('shTrip',dstr(t.start)+' · '+tstr(t.start));
+  b.innerHTML='<div class="kv" style="margin-bottom:12px"><div><small>Strecke</small><b>'+num(t.km,2)+' km</b></div><div><small>Fahrzeit</small><b>'+fmtDur(t.min)+'</b></div><div><small>Ø / Top</small><b>'+Math.round(t.avg)+' / '+Math.round(t.top)+' km/h</b></div>'+
+    '<div><small>Akku</small><b>'+(Number.isFinite(t.bat)?t.bat+' %':'–')+'</b></div><div><small>Spannung</small><b>'+(t.v0?num(t.v0,1)+' → '+num(t.v1,1)+' V':'–')+'</b></div><div><small>Schräglage</small><b>'+(t.lean?t.lean+'°':'–')+'</b></div></div>'+
+    '<div class="seg" id="trSeg"><button class="on" data-c="v">Tempo</button><button data-c="r">Straße</button><button data-c="l">Schräglage</button></div>'+
+    '<div class="mapc" id="trMap"></div><div class="legend2"><span id="trL0">langsam</span><i></i><span id="trL1">schnell</span></div>'+
+    '<div class="card" style="margin-top:10px"><div class="chead"><b>Tempo</b></div><svg class="chart" id="trSp" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>'+
+    '<div class="card"><div class="chead"><b>Akku-Spannung</b></div><svg class="chart" id="trV" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>'+
+    '<div class="btnrow"><button class="btn" id="trGpx"><svg class="ic"><use href="#i-file-export"/></svg>GPX</button><button class="btn" id="trCsv"><svg class="ic"><use href="#i-file-export"/></svg>CSV</button><button class="btn" id="trDel"><svg class="ic"><use href="#i-trash"/></svg>Löschen</button></div>';
+  let pts=[];try{pts=(t.trk&&await IDB.get('tracks',t.id))||[]}catch(e){}
+  const draw=c=>{const lab={v:['langsam','schnell'],r:['glatt','holprig'],l:['gerade','schräg']}[c];$('trL0').textContent=lab[0];$('trL1').textContent=lab[1];
+    const mx=c==='v'?Math.max(10,...pts.map(p=>p.v)):1;
+    mapView($('trMap'),[pts.map(p=>({la:p.la,lo:p.lo,c:c==='v'?p.v/mx:c==='r'?(p.r-0.02)/0.25:Math.abs(p.l||0)/35}))])};
+  draw('v');
+  $('trSeg').querySelectorAll('button').forEach(x=>x.onclick=()=>{$('trSeg').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));draw(x.dataset.c)});
+  const t0=pts.length?pts[0].t:0,mm=x=>Math.round((x-t0)/60000)+' min';
+  lineChart($('trSp'),[{pts:pts.map(p=>[p.t,p.v]),color:'#4c8dff',fill:true}],{y0:0,fx:mm});
+  lineChart($('trV'),[{pts:pts.filter(p=>p.b).map(p=>[p.t,p.b]),color:'#ffffff'}],{fx:mm,fy:y=>num(y,1)});
+  $('trGpx').onclick=()=>pts.length?shareFile('NOVA_Fahrt_'+fileStamp(t.start)+'.gpx','application/gpx+xml',toGpx(pts.map(p=>({t:p.t,la:p.la,lo:p.lo,sp:p.v,lean:p.l,v:p.b})),'NOVA Fahrt')):toast('Keine GPS-Punkte.');
+  $('trCsv').onclick=()=>pts.length?shareFile('NOVA_Fahrt_'+fileStamp(t.start)+'.csv','text/csv',toCsv(pts.map(p=>({t:(p.t-t0)/1000,wall:p.t,la:p.la,lo:p.lo,sp:p.v,lean:p.l,r:p.r,v:p.b})))):toast('Keine GPS-Punkte.');
+  $('trDel').onclick=()=>{if(!confirm('Diese Fahrt löschen?'))return;trips=trips.filter(x=>x!==t);store.set('trips',trips);IDB.del('tracks',t.id).catch(()=>{});closeSheet('shTrip');renderTrips();renderStats()};
+}
+async function openRoad(){
+  const b=sheet('shRoad','Straßenqualität');
+  b.innerHTML='<p class="mut small" style="margin-bottom:10px">Alle Fahrten mit GPS. Hell = holprig (Schlaglöcher, Kopfsteinpflaster), dunkelblau = glatt. Braucht Firmware 3.2 und den Bewegungssensor.</p><div class="mapc" id="rdMap" style="height:62vh"></div><div class="legend2"><span>glatt</span><i></i><span>holprig</span></div>';
+  const lines=[];for(const t of trips.filter(x=>x.trk).slice(0,120)){try{const p=await IDB.get('tracks',t.id);if(p&&p.length)lines.push(p.map(q=>({la:q.la,lo:q.lo,c:(q.r-0.02)/0.25})))}catch(e){}}
+  mapView($('rdMap'),lines)}
+$('openRoad').onclick=openRoad;
+
+/* ---------- Export ---------- */
+function toCsv(rows){
+  const h='time_s,utc,lat,lon,alt_m,speed_kmh,lean_deg,g_long,g_lat,road,battery_v,battery_pct,mode';
+  return h+'\n'+rows.map(r=>[(r.t||0).toFixed(2),r.wall?new Date(r.wall).toISOString():'',r.la??'',r.lo??'',r.alt!=null?r.alt.toFixed(1):'',r.sp!=null?(+r.sp).toFixed(1):'',
+    r.lean!=null?(+r.lean).toFixed(1):'',r.gF!=null?(+r.gF).toFixed(3):'',r.gL!=null?(+r.gL).toFixed(3):'',r.r!=null?(+r.r).toFixed(3):'',r.v?(+r.v).toFixed(2):'',r.v?pctOfV(r.v):'',r.m!=null?'"'+(NAMES[r.m]||'')+'"':''].join(',')).join('\n')}
+function toGpx(rows,name){
+  const seen=new Set(),pts=rows.filter(r=>r.la!=null&&r.lo!=null).filter(r=>{const k=r.la+','+r.lo+','+Math.round(r.wall||r.t);if(seen.has(k))return false;seen.add(k);return true});
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="NOVA" xmlns="http://www.topografix.com/GPX/1/1" xmlns:gpxtpx="http://www.garmin.com/xmlschemas/TrackPointExtension/v2">\n<trk><name>'+esc(name)+'</name><trkseg>\n'+
+    pts.map(r=>'<trkpt lat="'+r.la+'" lon="'+r.lo+'">'+(r.alt!=null?'<ele>'+r.alt.toFixed(1)+'</ele>':'')+'<time>'+new Date(r.wall||r.t).toISOString()+'</time>'+
+      '<extensions><gpxtpx:TrackPointExtension>'+(r.sp!=null?'<gpxtpx:speed>'+(r.sp/3.6).toFixed(2)+'</gpxtpx:speed>':'')+'</gpxtpx:TrackPointExtension>'+(r.lean!=null?'<lean>'+(+r.lean).toFixed(1)+'</lean>':'')+(r.v?'<voltage>'+(+r.v).toFixed(2)+'</voltage>':'')+'</extensions></trkpt>').join('\n')+
+    '\n</trkseg></trk>\n</gpx>\n'}
+
+/* ---------- Telemetrie (für Video-Overlays wie bei GoPro) ---------- */
+let tele=null;
+function teleStart(name){
+  if(!(cmd||demo)){toast('Erst verbinden oder Demo starten.');return}
+  tele={id:'r'+Date.now().toString(36),name,t0:performance.now(),wall0:Date.now(),rows:[],gps:null,liveWas:!!S.live};
+  if(cmd&&!S.live)send('M1');if(demo)S.live=true;
+  if(!$('sGps').checked)toast('Tipp: GPS-Tacho an, dann gibt es auch Tempo und Strecke.');
+  renderTele()}
+async function teleStop(){
+  if(!tele)return;const r=tele;tele=null;if(cmd&&!r.liveWas)send('M0');
+  if(r.rows.length<5){toast('Aufnahme zu kurz.');renderTele();return}
+  const meta={id:r.id,name:r.name,wall0:r.wall0,dur:r.rows[r.rows.length-1].t,n:r.rows.length};
+  try{await IDB.put('tele',r.id,r.rows);const l=store.get('teleList',[]);l.unshift(meta);store.set('teleList',l.slice(0,50));toast('Aufnahme gespeichert ('+fmt(meta.dur)+')')}catch(e){toast('Speichern ging nicht.')}
+  renderTele()}
+function teleState(){if(!tele)return;const t=(performance.now()-tele.t0)/1000;if(tele.rows.length&&t-tele.rows[tele.rows.length-1].t<0.15)return;const g=tele.gps;
+  tele.rows.push({t,wall:tele.wall0+t*1000,la:g&&g.la,lo:g&&g.lo,alt:g&&g.alt,sp:g?g.sp:curSpd,lean:S.lean,gF:S.gF,gL:S.gL,r:S.rough,v:S.v>1?S.v:null,m:S.mode});
+  if(tele.rows.length>60000)teleStop()}
+function telePos(p,v){if(tele)tele.gps={la:+p.coords.latitude.toFixed(6),lo:+p.coords.longitude.toFixed(6),alt:p.coords.altitude,sp:v||0}}
+function renderTele(){$('teleT').textContent=tele?'Stopp '+fmt((performance.now()-tele.t0)/1000):'Telemetrie aufnehmen';$('teleBtn').classList.toggle('b',!!tele)}
+$('teleBtn').onclick=()=>tele?teleStop():teleStart('Aufnahme '+tstr(Date.now()));
+$('teleList').onclick=()=>{
+  const b=sheet('shTele','Telemetrie');const l=store.get('teleList',[]);
+  b.innerHTML='<p class="mut small" style="margin-bottom:10px">CSV oder GPX z. B. in „Telemetry Overlay“ oder „DashWare“ laden und aufs Video legen. Zum Ausrichten den Sync-Blitz im Video nehmen (Zeit 0).</p>'+
+    (l.length?l.map((x,i)=>'<div class="slot"><div class="n">'+(i+1)+'</div><div class="si"><b>'+esc(x.name)+'</b><small>'+dstr(x.wall0)+' '+tstr(x.wall0)+' · '+fmt(x.dur)+'</small></div><button data-tc="'+i+'" aria-label="CSV">CSV</button><button data-tg="'+i+'" aria-label="GPX">GPX</button><button data-tx="'+i+'" aria-label="Löschen"><svg class="ic"><use href="#i-trash"/></svg></button></div>').join(''):'<div class="empty">Noch keine Aufnahmen. Im Video-Modus oder hier mit „Telemetrie aufnehmen“ starten.</div>');
+  const get=async i=>{try{return await IDB.get('tele',l[i].id)||[]}catch(e){return[]}};
+  b.querySelectorAll('[data-tc]').forEach(x=>x.onclick=async()=>{const i=+x.dataset.tc;shareFile('NOVA_'+fileStamp(l[i].wall0)+'.csv','text/csv',toCsv(await get(i)))});
+  b.querySelectorAll('[data-tg]').forEach(x=>x.onclick=async()=>{const i=+x.dataset.tg,r=await get(i);if(!r.some(q=>q.la!=null)){toast('Diese Aufnahme hat keine GPS-Punkte – CSV nehmen.');return}shareFile('NOVA_'+fileStamp(l[i].wall0)+'.gpx','application/gpx+xml',toGpx(r,l[i].name))});
+  b.querySelectorAll('[data-tx]').forEach(x=>x.onclick=()=>{const i=+x.dataset.tx;if(!confirm('Aufnahme löschen?'))return;IDB.del('tele',l[i].id).catch(()=>{});l.splice(i,1);store.set('teleList',l);$('teleList').onclick()});
+};
+
+/* ---------- Laden ---------- */
+let chg=store.get('chg',null),chgRecent=[],chgLastT=0,chgSeenAt=0;
+function chargeTick(){
+  if(!(cmd||demo)||!(S.v>1))return;const now=Date.now();
+  if(now-chgLastT<20000)return;chgLastT=now;
+  chgRecent.push([now,S.v]);chgRecent=chgRecent.filter(p=>now-p[0]<20*60000);
+  const moving=curSpd>2;
+  if(!chg||!chg.on){const old=chgRecent.find(p=>now-p[0]>=5*60000);
+    if(old&&S.v-old[1]>=0.25&&!moving){chg={on:true,t0:old[0],v0:old[1],pts:chgRecent.slice(),hit:false,full:0};store.set('chg',chg);toast('Laden erkannt');checkBadges()}}
+  else{chg.pts.push([now,S.v]);if(chg.pts.length>3000)chg.pts.splice(0,chg.pts.length-3000);
+    const tgt=+cfg.chgTarget||0;
+    if(tgt&&!chg.hit&&pctOfV(S.v)>=tgt){chg.hit=true;toast('Akku bei '+pctOfV(S.v)+' % – Ziel erreicht');vib([200,100,200]);if(NAT&&hasCap('notify')&&cfg.notify)NAT('notify',{title:'NOVA',body:'Akku bei '+pctOfV(S.v)+' % – du kannst abstecken.'}).catch(()=>{})}
+    if(S.v>=54.4){chg.full=chg.full||now}else chg.full=0;
+    const tenAgo=chg.pts.find(p=>now-p[0]<=30*60000);
+    if(moving||(chg.full&&now-chg.full>15*60000)||(tenAgo&&now-tenAgo[0]>25*60000&&S.v-tenAgo[1]<0.05))chargeEnd();
+    else store.set('chg',chg)}
+  renderCharge()}
+function chargeEnd(){if(!chg||!chg.on)return;const h=store.get('chgHist',[]);const p0=pctOfV(chg.v0),p1=pctOfV(chg.pts.length?chg.pts[chg.pts.length-1][1]:chg.v0);
+  h.unshift({t0:chg.t0,t1:Date.now(),p0,p1,vMax:Math.max(...chg.pts.map(p=>p[1]))});store.set('chgHist',h.slice(0,200));chg={on:false};store.set('chg',chg);renderCharge();renderStats()}
+function chargeEta(){if(!chg||!chg.on||chg.pts.length<3)return null;const now=Date.now(),win=chg.pts.filter(p=>now-p[0]<=12*60000);if(win.length<2)return null;
+  const a=win[0],b=win[win.length-1],slope=(b[1]-a[1])/((b[0]-a[0])/60000);if(!(slope>0.002))return null;
+  const tgt=+cfg.chgTarget||100,vt=Math.min(vOfPct(tgt),54.5);if(S.v>=vt)return 0;return(vt-S.v)/slope*(S.v>53.5?2.2:1)}
+function renderCharge(){
+  const on=!!(chg&&chg.on);$('chgCard').style.display=on?'':'none';$('chgBox').classList.toggle('on',on);
+  if(!on)return;const p=pctOfV(S.v),eta=chargeEta(),tgt=+cfg.chgTarget||100;
+  const e=eta==null?'':eta===0?'Ziel erreicht':'~'+fmtDur(eta)+' bis '+tgt+' %';
+  $('chgT').textContent='Lädt · '+p+' %';$('chgS').textContent=e||'Ladezeit wird berechnet …';$('chgEta').textContent=e;
+  lineChart($('chgChart'),[{pts:chg.pts.map(q=>[q[0],pctOfV(q[1])]),color:'#4c8dff',fill:true}],{y0:0,y1:100,fx:x=>tstr(x),fy:y=>Math.round(y)+'%'})}
+
+/* ---------- Akku-Gesundheit ---------- */
+function renderHealth(){
+  const tb=trips.filter(t=>Number.isFinite(t.bat)&&t.bat>=5).slice().reverse();
+  const cycles=(store.get('chgHist',[]).reduce((a,h)=>a+Math.max(0,h.p1-h.p0),0)+tb.reduce((a,t)=>a+t.bat,0)/2)/100;
+  let kmNow=null,kmFirst=null,healthTxt='Noch zu wenige Fahrten (mind. 10 mit Akku-Messung).';
+  if(tb.length>=10){const f=tb.slice(0,5),l=tb.slice(-5),r=a=>a.reduce((s,t)=>s+t.km,0)/a.reduce((s,t)=>s+t.bat,0);kmFirst=r(f);kmNow=r(l);
+    const hp=clamp(Math.round(kmNow/kmFirst*100),0,120);healthTxt=hp>=95?'Wie neu – Reichweite unverändert.':hp>=85?'Gut – Reichweite etwas gesunken.':hp>=70?'Spürbar gealtert.':'Deutlich weniger Reichweite als am Anfang.'}
+  const vmax=store.get('chgHist',[]).slice(0,5).map(h=>h.vMax).filter(Boolean);
+  $('healthBody').innerHTML='<div class="kv"><div><small>Ladezyklen (≈)</small><b>'+num(cycles,1)+'</b></div><div><small>km pro 1 %</small><b>'+(kmNow?num(kmNow,2):num(kmPerPct(),2))+'</b></div><div><small>Voll geladen</small><b>'+(vmax.length?num(Math.max(...vmax),1)+' V':'–')+'</b></div></div>'+
+    (kmFirst?'<div class="lbl" style="margin-top:10px">Am Anfang '+num(kmFirst,2)+' km/% – jetzt '+num(kmNow,2)+' km/%</div>':'')+'<div class="empty" style="margin-top:8px">'+healthTxt+'</div>'+
+    (tb.length>=3?'<svg class="chart" id="hChart" viewBox="0 0 300 120" preserveAspectRatio="none" style="margin-top:6px"></svg>':'');
+  if(tb.length>=3)lineChart($('hChart'),[{pts:tb.map((t,i)=>[i,t.km/t.bat]),color:'#4c8dff',fill:true}],{fy:y=>num(y,2)})}
+
+/* ---------- Rekorde ---------- */
+function dayKey(t){const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function streakDays(list){const days=[...new Set(list.map(t=>dayKey(t.start)))].map(k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime()}).sort((a,b)=>a-b);
+  let best=0,cur=0,prev=null;days.forEach(d=>{cur=prev!=null&&Math.round((d-prev)/864e5)===1?cur+1:1;best=Math.max(best,cur);prev=d});return best}
+function records(list){
+  list=list||trips;const by=f=>list.reduce((b,t)=>!b||f(t)>f(b)?t:b,null);const perDay={};list.forEach(t=>{const k=dayKey(t.start);perDay[k]=(perDay[k]||0)+t.km});
+  const rb=raceBest();
+  return{longest:by(t=>t.km),fastest:by(t=>t.top),bestAvg:by(t=>t.km>1?t.avg:0),longestTime:by(t=>t.min),dayKm:Math.max(0,...Object.values(perDay)),streak:streakDays(list),
+    lean:Math.max(meas.leanL||0,meas.leanR||0,...list.map(t=>t.lean||0)),t25:meas.t25b,react:rb.react,total:list.reduce((a,t)=>a+t.km,0),n:list.length,night:list.filter(t=>t.night).length}}
+function renderRecords(){
+  const r=records(),row=(l,v,s)=>'<div class="rec2"><span>'+l+'</span><b>'+v+'</b>'+(s?'':'')+'</div>';
+  $('recBody').innerHTML=!trips.length&&!r.t25&&!r.react?'<div class="empty">Noch keine Fahrten – Rekorde kommen mit dem GPS-Tacho.</div>':
+    row('Längste Fahrt',r.longest?num(r.longest.km,1)+' km':'–')+row('Top-Speed',r.fastest?Math.round(r.fastest.top)+' km/h':'–')+row('Bester Schnitt',r.bestAvg?Math.round(r.bestAvg.avg)+' km/h':'–')+
+    row('Längste Fahrzeit',r.longestTime?fmtDur(r.longestTime.min):'–')+row('Meiste km an einem Tag',r.dayKm?num(r.dayKm,1)+' km':'–')+row('Längste Serie',r.streak?r.streak+' Tag'+(r.streak>1?'e':''):'–')+
+    row('Größte Schräglage',r.lean?Math.round(r.lean)+'°':'–')+row('Beste 0–25 km/h',r.t25?num(r.t25,1)+' s':'–')+row('Beste Reaktion',r.react?num(r.react,3)+' s':'–')+
+    row('Gesamt',num(odoGet(),0)+' km · '+r.n+' Fahrten')}
+
+/* ---------- Erfolge ---------- */
+const BADGES=[
+  ['first','Erste Fahrt','<svg class="ic"><use href="#i-flag"/></svg>',r=>r.n>=1],['k10','10 km','<svg class="ic"><use href="#i-route"/></svg>',r=>r.total>=10],['k100','100 km','<svg class="ic"><use href="#i-route-2"/></svg>',r=>r.total>=100],
+  ['k500','500 km','<svg class="ic"><use href="#i-world"/></svg>',r=>r.total>=500],['k1000','1000 km','<svg class="ic"><use href="#i-trophy"/></svg>',r=>r.total>=1000],['long','Langstrecke 20 km','<svg class="ic"><use href="#i-road"/></svg>',r=>r.longest&&r.longest.km>=20],
+  ['v25','25 km/h','<svg class="ic"><use href="#i-gauge"/></svg>',r=>r.fastest&&r.fastest.top>=25],['lean','Kurvenkünstler 30°','<svg class="ic"><use href="#i-angle"/></svg>',r=>r.lean>=30],['night','Nachteule','<svg class="ic"><use href="#i-moon-stars"/></svg>',r=>r.night>=1],
+  ['early','Frühaufsteher','<svg class="ic"><use href="#i-sunrise"/></svg>',()=>trips.some(t=>{const h=new Date(t.start).getHours();return h>=5&&h<7})],['streak','7 Tage am Stück','<svg class="ic"><use href="#i-flame"/></svg>',r=>r.streak>=7],
+  ['react','Blitzstart < 0,5 s','<svg class="ic"><use href="#i-bolt"/></svg>',r=>r.react&&r.react<0.5],['show','Show-Macher','<svg class="ic"><use href="#i-music"/></svg>',()=>shows.length>=1],['show5','5 Shows','<svg class="ic"><use href="#i-playlist"/></svg>',()=>shows.length>=5],
+  ['fx10','10 Effekte benutzt','<svg class="ic"><use href="#i-sparkles"/></svg>',()=>Object.keys(store.get('usage',{})).length>=10],['maint','Wartung erledigt','<svg class="ic"><use href="#i-tool"/></svg>',()=>(store.get('maintDone',0)||0)>=1],
+  ['charge','Erste Ladung','<svg class="ic"><use href="#i-battery-charging"/></svg>',()=>store.get('chgHist',[]).length>=1||!!(chg&&chg.on)],['tele','Telemetrie-Profi','<svg class="ic"><use href="#i-chart-line"/></svg>',()=>store.get('teleList',[]).length>=1]];
+function checkBadges(quiet){
+  const got=store.get('badges',{}),r=records();let neu=[];
+  BADGES.forEach(([id,n,,f])=>{if(!got[id]){try{if(f(r)){got[id]=Date.now();neu.push(n)}}catch(e){}}});
+  if(neu.length){store.set('badges',got);if(!quiet){toast('Neuer Erfolg: '+neu.join(', '));vib([20,60,20])}}
+  renderBadges()}
+function renderBadges(){const got=store.get('badges',{});
+  $('badges').innerHTML=BADGES.map(([id,n,ic])=>'<div class="bdg'+(got[id]?' got':'')+'" title="'+esc(n)+'">'+ic+'<span>'+esc(n)+'</span></div>').join('');
+  $('badgeN').textContent=Object.keys(got).length+' / '+BADGES.length}
+function renderStats(){renderHealth();renderRecords();renderBadges();renderMaint()}
+
+/* ---------- Rückblick (wie Wrapped) ---------- */
+let stI=0,stSlides=[],stTimer=null;
+$('openWrap').onclick=()=>{
+  const b=sheet('shWrap','Dein Rückblick');const now=new Date();
+  b.innerHTML='<p class="mut small" style="margin-bottom:12px">Welcher Zeitraum?</p><div class="chips2"><button class="chip2" data-p="m">'+now.toLocaleDateString('de-DE',{month:'long'})+'</button><button class="chip2" data-p="y">'+now.getFullYear()+'</button><button class="chip2" data-p="a">Alles</button></div>';
+  b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{closeSheet('shWrap');startStory(x.dataset.p,x.textContent)})};
+function startStory(p,label){
+  const now=new Date(),from=p==='m'?new Date(now.getFullYear(),now.getMonth(),1).getTime():p==='y'?new Date(now.getFullYear(),0,1).getTime():0;
+  const list=trips.filter(t=>t.start>=from),r=records(list),usage=store.get('usage',{}),plays=store.get('showPlays',{});
+  const fav=Object.entries(usage).sort((a,b)=>b[1]-a[1])[0],favShow=Object.entries(plays).sort((a,b)=>b[1]-a[1])[0],favShowName=favShow&&(shows.find(s=>s.id===favShow[0])||{}).name;
+  const hours=list.map(t=>new Date(t.start).getHours()).sort((a,b)=>a-b),med=hours.length?hours[Math.floor(hours.length/2)]:null;
+  const badgesNew=Object.entries(store.get('badges',{})).filter(([,t])=>t>=from).map(([id])=>(BADGES.find(b=>b[0]===id)||[])[1]).filter(Boolean);
+  const nm=cfg.name?', '+esc(cfg.name):'',mins=list.reduce((a,t)=>a+t.min,0);
+  stSlides=[
+    '<small>NOVA Rückblick</small><h3>'+(p==='a'?'Deine NOVA-Geschichte':'Dein '+esc(label))+nm+'.</h3><p>Tippen zum Weiterblättern.</p>',
+    '<small>Strecke</small><div class="big3" data-count="'+Math.round(r.total)+'">0</div><h3>Kilometer</h3><p>'+(r.total>=42.2?'Das sind '+num(r.total/42.195,1)+' Marathons auf zwei Rädern.':r.total>0?'Jeder Kilometer zählt.':'Noch keine Fahrten mit GPS-Tacho in diesem Zeitraum.')+'</p>',
+    '<small>Unterwegs</small><div class="big3" data-count="'+r.n+'">0</div><h3>Fahrten</h3><p>Zusammen '+fmtDur(mins)+' im Sattel.</p>',
+    '<small>Schnellster Moment</small><div class="big3" data-count="'+Math.round(r.fastest?r.fastest.top:0)+'">0</div><h3>km/h Top-Speed</h3><p>'+(r.fastest?'Am '+dstr(r.fastest.start)+' um '+tstr(r.fastest.start)+'.':'')+'</p>',
+    '<small>Längste Fahrt</small><h3>'+(r.longest?num(r.longest.km,1)+' km':'–')+'</h3><p>'+(r.longest?'Am '+dstr(r.longest.start)+' – '+fmtDur(r.longest.min)+'.':'')+(r.lean?' Größte Schräglage: '+Math.round(r.lean)+'°.':'')+'</p>',
+    '<small>Dein Licht</small><h3>'+(fav?esc(NAMES[+fav[0]]||'–'):'Noch kein Lieblingseffekt')+'</h3><p>'+(fav?fav[1]+'× eingeschaltet. ':'')+(favShowName?'Lieblings-Show: „'+esc(favShowName)+'“.':'')+'</p>',
+    '<small>Dein Fahr-Typ</small><h3>'+(med==null?'Noch offen':med<9?'Frühaufsteher':med<17?'Tagfahrer':med<21?'Feierabend-Cruiser':'Nachteule')+'</h3><p>'+(r.night?r.night+' Nachtfahrt'+(r.night>1?'en':'')+'. ':'')+(r.streak>1?'Längste Serie: '+r.streak+' Tage am Stück.':'')+'</p>',
+    '<small>Erfolge</small><h3>'+(badgesNew.length?badgesNew.length+' neu':'Weiter so')+'</h3><p>'+(badgesNew.length?badgesNew.map(esc).join(' · '):'Die nächsten Abzeichen warten schon.')+'</p>',
+    '<small>Bis bald</small><h3>Gute Fahrt'+nm+'.</h3><p>'+Math.round(r.total)+' km · '+r.n+' Fahrten · '+Math.round(r.fastest?r.fastest.top:0)+' km/h</p><button class="btn w share" id="stShare"><svg class="ic"><use href="#i-share"/></svg>Teilen</button>'];
+  stI=0;$('stBars').innerHTML=stSlides.map(()=>'<i><b></b></i>').join('');$('story').classList.add('on');showSlide();
+  $('stX').onclick=closeStory;$('stNext').onclick=()=>{stI<stSlides.length-1?(stI++,showSlide()):closeStory()};$('stPrev').onclick=()=>{if(stI>0){stI--;showSlide()}};
+  const text='Mein NOVA-'+label+': '+Math.round(r.total)+' km, '+r.n+' Fahrten, Top '+Math.round(r.fastest?r.fastest.top:0)+' km/h'+(fav?', Lieblingseffekt '+NAMES[+fav[0]]:'')+'.';
+  stShareText=text}
+let stShareText='';
+function showSlide(){
+  [...$('stBars').children].forEach((x,i)=>{x.className=i<stI?'done':i===stI?'cur':''});
+  $('stSlide').innerHTML=stSlides[stI];
+  $('stSlide').querySelectorAll('[data-count]').forEach(el=>{el.dataset.v=0;countTo(el,+el.dataset.count)});
+  const sh=$('stShare');if(sh){sh.style.pointerEvents='auto';sh.onclick=e=>{e.stopPropagation();if(navigator.share)navigator.share({text:stShareText}).catch(()=>{});else shareFile('NOVA_Rueckblick.txt','text/plain',stShareText)}}
+  clearTimeout(stTimer);if(stI<stSlides.length-1)stTimer=setTimeout(()=>{stI++;showSlide()},5000)}
+function closeStory(){clearTimeout(stTimer);$('story').classList.remove('on')}
+
+/* ================= Werkzeuge: Diagnose, Einbau-Assistent, Speicherplätze, Firmware, Backup, PIN ================= */
+const LNAME=['Vorne links','Vorne rechts','Hinten links','Hinten rechts'];
+const RST=['?','Einschalten','extern','Software','Absturz','Interrupt-Watchdog','Task-Watchdog','Watchdog','Schlaf','Spannungseinbruch','SDIO'];
+const verNum=v=>{const m=String(v||'').match(/(\d+)\.(\d+)/);return m?+m[1]*100+ +m[2]:0};
+function needFw(v,what){if(demo)return true;if(!cmd){toast('Erst verbinden.');return false}if(verNum(S.fw)<verNum(v)){toast(what+' braucht Firmware '+v+' oder neuer.');return false}return true}
+let diagTimer=null,diagLiveWas=false,jHold=null;
+
+/* ---------- Diagnose ---------- */
+$('tDiag').onclick=()=>{
+  const b=sheet('shDiag','Diagnose');
+  b.innerHTML='<div class="kicker" style="margin:2px 2px 8px">Live-Werte</div><div class="kv" id="dgKv"></div>'+
+    '<div class="kicker" style="margin:16px 2px 8px">Ausgänge testen – gedrückt halten</div><div class="outs" id="dgOuts">'+[0,1,2,3].map(i=>'<button data-o="'+i+'">Ausgang '+(i+1)+'<br><small id="dgOn'+i+'"></small><i class="bar"></i></button>').join('')+'</div>'+
+    '<div class="kicker" style="margin:16px 2px 8px">Bewegungssensor (roh)</div><div class="kv" id="dgMpu"></div>'+
+    '<div class="kicker" style="margin:16px 2px 8px">Protokoll</div><div class="card"><div class="log" id="dgLog">–</div></div>'+
+    '<div class="btnrow"><button class="btn" id="dgCal"><svg class="ic"><use href="#i-battery-2"/></svg>Akku abgleichen</button><button class="btn" id="dgShare"><svg class="ic"><use href="#i-share"/></svg>Bericht teilen</button></div>'+
+    '<div class="btnrow"><button class="btn" id="dgRst"><svg class="ic"><use href="#i-refresh"/></svg>ESP32 neu starten</button></div>';
+  if(cmd){diagLiveWas=!!S.live;send('I1');send('M1')}
+  b.querySelectorAll('[data-o]').forEach(x=>{const o=+x.dataset.o;
+    const on=e=>{e.preventDefault();if(!needFw('3.2','Der Ausgangstest'))return;x.classList.add('lit');const d=['0','0','0','0'];d[o]='9';const c='J'+d.join('');send(c);clearInterval(jHold);jHold=setInterval(()=>send(c),600)};
+    const off=()=>{x.classList.remove('lit');clearInterval(jHold);jHold=null;if(cmd)send('J0000')};
+    x.addEventListener('pointerdown',on);x.addEventListener('pointerup',off);x.addEventListener('pointercancel',off);x.addEventListener('pointerleave',off)});
+  $('dgCal').onclick=()=>calibrateBattery();
+  $('dgRst').onclick=()=>{if(cmd&&confirm('ESP32 jetzt neu starten? Die Verbindung bricht kurz ab.'))send('R1')};
+  $('dgShare').onclick=()=>shareFile('NOVA_Diagnose_'+fileStamp()+'.txt','text/plain',diagText());
+  clearInterval(diagTimer);diagTimer=setInterval(renderDiag,300);renderDiag();
+  onSheetClose('shDiag',()=>{clearInterval(diagTimer);clearInterval(jHold);if(cmd){send('I0');if(!diagLiveWas)send('M0');send('J0000')}})};
+function diagData(){if(demo){const t=performance.now()/1000;return{ax:+(Math.sin(t)*.05).toFixed(2),ay:.01,az:1,gx:+(Math.sin(t*2)*3).toFixed(1),gy:0,gz:.4,vr:S.v,heap:182340,up:Math.round(t),rst:1,fs:true,out:[0,1,2,3].map(i=>Math.round(frame.cur?frame.cur[i]*100:0)),log:['0s Start: Einschalten','2s Kalibrierung 1 fertig','9s Alarm aus']}}return S.dg}
+function renderDiag(){
+  if(!$('dgKv'))return;const d=diagData()||{},v=x=>x==null||x===''?'–':x;
+  const up=d.up!=null?Math.floor(d.up/3600)+' h '+Math.floor(d.up%3600/60)+' min':'–';
+  $('dgKv').innerHTML=[['Firmware',v(S.fw)],['Akku',S.v>1?num(S.v,2)+' V':'–'],['Akku %',S.v>1?pctOfV(S.v)+' %':'–'],['Messung roh',d.vr?num(d.vr,2)+' V':'–'],['Abgleich',S.vcal?'× '+num(S.vcal,3):'–'],['Temperatur',typeof S.temp==='number'?num(S.temp,1)+' °C':'–'],
+    ['Schräglage',num(S.lean||0,1)+'°'],['Rütteln',num(S.rough||0,3)],['Bremse',S.braking?'ja':'nein'],['Speicher frei',d.heap?Math.round(d.heap/1024)+' KB':'–'],['Laufzeit',up],['Letzter Start',d.rst!=null?(RST[d.rst]||'?'):'–'],
+    ['Bewegungssensor',S.mpu?(S.cal?'kalibriert':'nicht kalibriert'):'fehlt'],['Speicherplätze',d.fs==null?'–':d.fs?'ok':'Fehler'],['PIN-Schutz',S.sec===true?'aktiv':'aus'],['Kanäle',S.map?S.map.split('').map(x=>+x+1).join(' '):'–'],['Modus',NAMES[S.mode]||'–'],['Timer',S.timer?S.timer+' s':'–']]
+    .map(([k,x])=>'<div><small>'+k+'</small><b>'+esc(x)+'</b></div>').join('');
+  $('dgMpu').innerHTML=[['Beschl. X',d.ax],['Beschl. Y',d.ay],['Beschl. Z',d.az],['Dreh X',d.gx],['Dreh Y',d.gy],['Dreh Z',d.gz]].map(([k,x])=>'<div><small>'+k+'</small><b>'+(x==null?'–':num(x,2))+'</b></div>').join('');
+  const out=d.out||[0,0,0,0],map=(S.map||'0123').split('').map(Number);
+  [0,1,2,3].map(o=>{const li=map.indexOf(o),el=document.querySelector('#dgOuts [data-o="'+o+'"] .bar');if(el)el.style.width=(li>=0?out[li]:0)+'%';const s=$('dgOn'+o);if(s)s.textContent=li>=0?LNAME[li]:''});
+  $('dgLog').textContent=(d.log&&d.log.length?d.log.join('\n'):cmd&&verNum(S.fw)<verNum('3.2')?'Protokoll ab Firmware 3.2':'–')}
+function diagText(){const d=diagData()||{};return 'NOVA Diagnose '+new Date().toLocaleString('de-DE')+'\nFirmware: '+S.fw+'\nAkku: '+S.v+' V (roh '+d.vr+', Abgleich '+S.vcal+')\nTemperatur: '+S.temp+
+  '\nMPU: '+S.mpu+' kalibriert: '+S.cal+'\nKanäle: '+S.map+'\nHeap: '+d.heap+'\nLaufzeit: '+d.up+' s\nLetzter Start: '+(RST[d.rst]||d.rst)+'\nSpeicher: '+d.fs+'\n\nProtokoll:\n'+(d.log||[]).join('\n')+'\n'}
+function calibrateBattery(){
+  if(!needFw('3.2','Der Akku-Abgleich'))return;
+  const v=prompt('Akku mit einem Multimeter messen (am Ladeanschluss oder Akku) und die Spannung eintragen, z. B. 51,3:');if(v==null)return;
+  const x=parseFloat(String(v).replace(',','.'));if(!(x>30&&x<60)){toast('Bitte eine Spannung zwischen 30 und 60 V eintragen.');return}
+  send('v'+Math.round(x*1000));toast('Akku auf '+num(x,2)+' V abgeglichen');return true}
+
+/* ---------- Einbau-Assistent ---------- */
+let wz={step:0,map:[-1,-1,-1,-1],out:0,brakeSeen:false,liveWas:false},wzHold=null;
+const WZ_STEPS=6;
+$('tWiz').onclick=()=>{wz={step:0,map:[-1,-1,-1,-1],out:0,brakeSeen:false,liveWas:!!S.live};sheet('shWiz','Einbau-Assistent');wzRender();
+  onSheetClose('shWiz',()=>{clearInterval(wzHold);if(cmd){send('J0000');if(!wz.liveWas)send('M0')}})};
+function wzRender(){
+  const el=document.querySelector('#shWiz .shb');if(!el)return;clearInterval(wzHold);
+  const bar='<div class="wstep">'+Array.from({length:WZ_STEPS},(_,i)=>'<i class="'+(i<=wz.step?'on':'')+'"></i>').join('')+'</div>';
+  const nav=(next,label)=>'<div class="btnrow"><button class="btn" id="wzBack"'+(wz.step?'':' disabled')+'>Zurück</button><button class="btn b" id="wzNext"'+(next?'':' disabled')+'>'+(label||'Weiter')+'</button></div>';
+  let h='';
+  if(wz.step===0){h='<div class="kicker">Schritt 1</div><div class="wq">Verbinden</div><p class="mut">Roller einschalten und mit NOVA verbinden. Beim ersten Mal fragt das iPhone nach deiner PIN.</p>'+
+    '<div class="card" style="margin-top:12px"><div class="rec2"><span>Verbindung</span><b>'+(cmd?'✓ verbunden':demo?'Demo':'nicht verbunden')+'</b></div><div class="rec2"><span>Firmware</span><b>'+esc(S.fw||'–')+'</b></div><div class="rec2"><span>PIN-Schutz</span><b>'+(S.sec===true?'✓ aktiv':'–')+'</b></div></div>'+nav(cmd||demo)}
+  else if(wz.step===1){const o=wz.out;
+    if(o<4){h='<div class="kicker">Schritt 2 · Lichter zuordnen</div><div class="wq">Ausgang '+(o+1)+' leuchtet. Welches Licht ist das?</div><p class="mut small">Schau auf den Roller. Leuchtet keins, prüfe Kabel und Sicherung.</p><div class="pick4">'+
+        LNAME.map((n,i)=>'<button class="'+(i<2?'f':'r')+'" data-l="'+i+'"'+(wz.map[i]>=0?' disabled':'')+'>'+n+'</button>').join('')+'</div><div class="btnrow"><button class="btn" id="wzNone">Keins leuchtet</button></div>'+nav(false);
+      if(cmd){const d=['0','0','0','0'];d[o]='9';const c='J'+d.join('');send(c);wzHold=setInterval(()=>send(c),600)}}
+    else{const ok=wz.map.every(x=>x>=0);h='<div class="kicker">Schritt 2 · Lichter zuordnen</div><div class="wq">'+(ok?'Alle Lichter zugeordnet':'Nicht alle Lichter gefunden')+'</div><div class="card" style="margin-top:10px">'+
+        LNAME.map((n,i)=>'<div class="rec2"><span>'+n+'</span><b>'+(wz.map[i]>=0?'Ausgang '+(wz.map[i]+1):'fehlt')+'</b></div>').join('')+'</div>'+(ok?'':'<p class="hint2">Prüfe die Verkabelung und starte den Schritt neu.</p><div class="btnrow"><button class="btn" id="wzRe">Nochmal</button></div>')+nav(ok,ok?'Speichern & weiter':'Weiter')}}
+  else if(wz.step===2){h='<div class="kicker">Schritt 3 · Akku</div><div class="wq">Spannung abgleichen</div><p class="mut">Miss die Akkuspannung mit einem Multimeter und trag sie hier ein. Dann stimmen Prozent und Reichweite genau.</p>'+
+    '<div class="bigval">'+(S.v>1?num(S.v,1)+'<small>V</small>':'–')+'</div><div class="center mut small">zeigt NOVA gerade</div><input class="num2" id="wzV" inputmode="decimal" placeholder="z. B. 51,3" style="margin-top:12px">'+
+    '<div class="btnrow"><button class="btn w" id="wzVGo">Abgleichen</button></div>'+nav(true,'Weiter (überspringen geht auch)')}
+  else if(wz.step===3){h='<div class="kicker">Schritt 4 · Bewegungssensor</div><div class="wq">Kalibrieren</div><p class="mut">1. Roller gerade auf den Ständer, nicht berühren → „Stillstand“.<br>2. „Schieben“ drücken und den Roller in 3 Sekunden ein Stück nach vorne schieben.</p>'+
+    '<div class="card" style="margin-top:10px"><div class="rec2"><span>Sensor</span><b>'+(S.mpu?'✓ gefunden':'fehlt')+'</b></div><div class="rec2"><span>Status</span><b id="wzCal">'+(S.calStep===1?'misst …':S.calStep===2?'jetzt schieben!':S.cal?'✓ fertig':'fehlt')+'</b></div></div>'+
+    '<div class="btnrow"><button class="btn" id="wzC1">1 · Stillstand</button><button class="btn" id="wzC2">2 · Schieben</button></div>'+nav(true)}
+  else if(wz.step===4){h='<div class="kicker">Schritt 5 · Bremslicht</div><div class="wq">Kurz testen</div><p class="mut">Schieb den Roller an und bremse kräftig mit der Handbremse. Leuchtet hinten, ist alles richtig.</p>'+
+    '<div class="bigval" id="wzBr" style="font-size:40px">'+(wz.brakeSeen?'✓ erkannt':'warte …')+'</div>'+nav(true,wz.brakeSeen?'Weiter':'Überspringen')}
+  else{h='<div class="kicker">Fertig</div><div class="wq">NOVA ist startklar'+(cfg.name?', '+esc(cfg.name):'')+'.</div><div class="card" style="margin-top:10px">'+
+    '<div class="rec2"><span>Lichter</span><b>'+(S.map?'✓ zugeordnet':'–')+'</b></div><div class="rec2"><span>Akku</span><b>'+(S.v>1?num(S.v,1)+' V':'–')+'</b></div><div class="rec2"><span>Sensor</span><b>'+(S.cal?'✓ kalibriert':'–')+'</b></div><div class="rec2"><span>Bremslicht</span><b>'+(wz.brakeSeen?'✓ getestet':'–')+'</b></div></div>'+
+    '<div class="btnrow"><button class="btn b" id="wzDone">Fertig</button></div>'}
+  el.innerHTML=bar+h;
+  const q=id=>el.querySelector('#'+id);
+  if(q('wzBack'))q('wzBack').onclick=()=>{if(wz.step===1&&wz.out>0){wz.out--;wz.map=wz.map.map(x=>x===wz.out?-1:x)}else wz.step=Math.max(0,wz.step-1);wzRender()};
+  if(q('wzNext'))q('wzNext').onclick=()=>{
+    if(wz.step===1&&wz.out>=4&&wz.map.every(x=>x>=0)){if(!needFw('3.2','Die Kanal-Zuordnung')){return}send('c'+wz.map.join(''));S.map=wz.map.join('');toast('Zuordnung gespeichert')}
+    if(wz.step===3||wz.step===4){if(cmd)send('M1')}
+    wz.step++;if(wz.step===1)wz.out=0;wzRender()};
+  el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{wz.map[+b.dataset.l]=wz.out;wz.out++;if(cmd)send('J0000');vib(10);wzRender()});
+  if(q('wzNone'))q('wzNone').onclick=()=>{wz.out++;wzRender()};
+  if(q('wzRe'))q('wzRe').onclick=()=>{wz.map=[-1,-1,-1,-1];wz.out=0;wzRender()};
+  if(q('wzVGo'))q('wzVGo').onclick=()=>{const x=parseFloat(q('wzV').value.replace(',','.'));if(!(x>30&&x<60)){toast('Bitte eine Spannung zwischen 30 und 60 V eintragen.');return}if(needFw('3.2','Der Akku-Abgleich')){send('v'+Math.round(x*1000));toast('Abgeglichen')}};
+  if(q('wzC1'))q('wzC1').onclick=()=>send('C1');if(q('wzC2'))q('wzC2').onclick=()=>send('C2');
+  if(q('wzDone'))q('wzDone').onclick=()=>{store.set('wizDone',Date.now());closeSheet('shWiz');toast('Einbau abgeschlossen')}}
+setInterval(()=>{if(!$('shWiz')||!$('shWiz').classList.contains('open'))return;
+  if(wz.step===3&&$('wzCal'))$('wzCal').textContent=S.calStep===1?'misst …':S.calStep===2?'jetzt schieben!':S.cal?'✓ fertig':'fehlt';
+  if(wz.step===4&&!wz.brakeSeen&&(S.braking||demo&&Math.random()<.05)){wz.brakeSeen=true;vib([20,40,20]);wzRender()}},400);
+
+/* ---------- Speicherplätze (im ESP32, laufen ohne Handy) ---------- */
+let slotBusy=false;
+$('tSlots').onclick=()=>{sheet('shSlots','Speicherplätze');slotsRender()};
+function slotsRender(){
+  const el=document.querySelector('#shSlots .shb');if(!el)return;const names=Array.isArray(S.slots)?S.slots:[];
+  const src='<optgroup label="Eigene Effekte">'+effects.map((e,i)=>'<option value="e'+i+'">'+esc(e.name)+'</option>').join('')+'</optgroup><optgroup label="Licht-Shows (ohne Song)">'+shows.map(x=>'<option value="s'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</optgroup>';
+  const bootOpts='<option value="-1">nichts</option>'+[8,9,10,4,7,13,17,18,21].map(m=>'<option value="'+m+'">'+NAMES[m]+'</option>').join('')+Array.from({length:8},(_,i)=>names[i]?'<option value="'+(100+i)+'">Platz '+(i+1)+': '+esc(names[i])+'</option>':'').join('');
+  el.innerHTML='<p class="mut small" style="margin-bottom:10px">Effekte und Shows im Roller speichern. Sie laufen dann auch ohne Handy – zum Beispiel direkt beim Einschalten.</p>'+
+    '<div class="card">'+Array.from({length:8},(_,i)=>'<div class="slot'+(names[i]?'':' empty2')+'"><div class="n">'+(i+1)+'</div><div class="si"><b>'+(names[i]?esc(names[i]):'leer')+'</b><small>'+(S.slot===i?'läuft gerade':S.boot===100+i?'startet beim Einschalten':'')+'</small></div>'+
+      (names[i]?'<button data-sp="'+i+'" aria-label="Abspielen"><svg class="ic"><use href="#i-player-play"/></svg></button><button data-sx="'+i+'" aria-label="Löschen"><svg class="ic"><use href="#i-trash"/></svg></button>':'')+'</div>').join('')+'</div>'+
+    '<div class="card"><div class="chead"><b>Hochladen</b></div>'+
+    (effects.length||shows.length?'<div class="row" style="padding-top:0"><svg class="ic"><use href="#i-sparkles"/></svg>Was<select class="sel" id="slSrc" style="margin-left:auto;max-width:60%">'+src+'</select></div>'+
+      '<div class="row"><svg class="ic"><use href="#i-device-sd-card"/></svg>Platz<select class="sel" id="slTo" style="margin-left:auto">'+Array.from({length:8},(_,i)=>'<option value="'+i+'">'+(i+1)+(names[i]?' (überschreiben)':'')+'</option>').join('')+'</select></div>'+
+      '<div class="row"><svg class="ic"><use href="#i-repeat"/></svg>Wiederholen<input type="checkbox" class="sw" id="slLoop" checked style="margin-left:auto"></div>'+
+      '<div class="fwbar"><div id="slBar"></div></div><div class="btnrow"><button class="btn b" id="slGo"><svg class="ic"><use href="#i-upload"/></svg>In den Roller laden</button></div>':
+      '<div class="empty">Erst unter Effekte einen eigenen Effekt oder eine Licht-Show anlegen.</div>')+'</div>'+
+    '<div class="card scard"><div class="srow"><div class="ico"><svg class="ic"><use href="#i-power"/></svg></div><div class="stx"><b>Beim Einschalten starten</b><small>Läuft los, sobald der Roller Strom bekommt.</small></div><div class="srt"><select class="sel" id="slBoot">'+bootOpts+'</select><svg class="ic chev"><use href="#i-chevron-right"/></svg></div></div></div>';
+  el.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{if(needFw('3.2','Speicherplätze')){send('Q'+b.dataset.sp);toast('Platz '+(+b.dataset.sp+1)+' läuft')}});
+  el.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sx;if(confirm('Platz '+(i+1)+' („'+names[i]+'“) löschen?')){send('Ux'+i);setTimeout(slotsRender,800)}});
+  if($('slBoot')){$('slBoot').value=String(S.boot);$('slBoot').onchange=()=>{if(needFw('3.2','Der Start beim Einschalten')){S.boot=+$('slBoot').value;send('b'+S.boot);toast('Gespeichert')}}}
+  if($('slGo'))$('slGo').onclick=slotUpload}
+async function bakeSource(v){   // -> {frames:[[t,l0..l3]], name, dur}
+  if(v[0]==='e'){const e=effects[+v.slice(1)];let t=0;const fr=e.steps.map(s=>{const f=[t,...s.l.map(x=>Math.round(x*100/9))];t+=s.d;return f});fr.push([t,...fr[0].slice(1)]);return{frames:fr,name:e.name,loop:true}}
+  const meta=shows.find(x=>x.id===v.slice(1));const data=await IDB.get('shows',meta.id)||{};const ev=data.ev||[],fx=data.fx||[];const dur=Math.round((meta.dur||0)*1000);
+  const fr=[];let prev='';for(let t=0;t<=dur;t+=10){const L=showLevels(ev,fx,t).map(x=>Math.round(x*100/9)),k=L.join();if(k!==prev){fr.push([t,...L]);prev=k}if(fr.length>12000)break}
+  fr.push([dur,0,0,0,0]);return{frames:fr,name:meta.name,loop:false}}
+async function slotUpload(){
+  if(slotBusy||!needFw('3.2','Speicherplätze'))return;if(demo){toast('Im Demo-Modus gibt es keinen Roller zum Hochladen.');return}
+  if(!otaC){toast('Diese Firmware kann nichts hochladen.');return}
+  slotBusy=true;$('slGo').disabled=true;
+  try{const src=await bakeSource($('slSrc').value);if(src.frames.length>12000)throw new Error('Zu viele Lichtwechsel (max. 12000) – Show kürzen.');
+    const buf=new Uint8Array(src.frames.length*8),dv=new DataView(buf.buffer);src.frames.forEach((f,i)=>{dv.setUint32(i*8,f[0],true);for(let k=0;k<4;k++)buf[i*8+4+k]=clamp(f[k+1],0,100)});
+    const slot=+$('slTo').value,loop=$('slLoop').checked||src.loop?1:0,name=src.name.replace(/[,\n]/g,' ').slice(0,24);
+    await send('U'+slot+','+buf.length+','+loop+','+name);await new Promise(r=>setTimeout(r,300));
+    for(let i=0;i<buf.length;i+=180){await otaC.writeValue(buf.slice(i,i+180));if((i/180)%8===0)$('slBar').style.width=Math.round(i/buf.length*100)+'%'}
+    await send('UE');$('slBar').style.width='100%';
+    const t0=Date.now();while(Date.now()-t0<6000&&S.file!==2&&S.file!==3)await new Promise(r=>setTimeout(r,200));
+    if(S.file===2)toast('„'+name+'“ auf Platz '+(slot+1)+' gespeichert');else throw new Error('Der Roller hat nicht bestätigt.')}
+  catch(e){toast('Hochladen ging nicht: '+(e.message||e));try{send('UA')}catch(_){}}
+  slotBusy=false;setTimeout(slotsRender,600)}
+
+/* ---------- Firmware von GitHub ---------- */
+let fwInfo=null;
+async function checkFw(){
+  try{const r=await fetch('fw/version.json',{cache:'no-store'});if(!r.ok)throw 0;fwInfo=await r.json()}catch(e){fwInfo=null}
+  renderFwInfo()}
+function renderFwInfo(){
+  const has=fwInfo&&fwInfo.version,newer=has&&S.fw&&S.fw!=='Demo'&&verNum(fwInfo.version)>verNum(S.fw);
+  $('fwNew').textContent=!has?'Keine Info von GitHub (offline?)':!S.fw||S.fw==='Demo'?'Auf GitHub: '+fwInfo.version:newer?'Neu auf GitHub: '+fwInfo.version:'Aktuell (GitHub: '+fwInfo.version+')';
+  $('fwGit').disabled=!has||!otaC||otaRun;$('fwGit').classList.toggle('b',!!newer);$('fwGit').classList.toggle('w',!newer)}
+$('fwGit').onclick=async()=>{
+  if(!fwInfo||!otaC||otaRun)return;
+  if(verNum(S.fw)<verNum('3.2')){alert('Deine Firmware ('+S.fw+') speichert die PIN noch nicht im ESP32. Bitte einmal Firmware 3.2 mit deiner PIN per USB aufspielen – danach gehen Updates von GitHub.');return}
+  if(!confirm('Firmware '+fwInfo.version+' von GitHub laden und aufspielen? Deine PIN und Einstellungen bleiben.'))return;
+  try{$('fwMsg').textContent='Lade von GitHub …';const r=await fetch('fw/nova.bin',{cache:'no-store'});if(!r.ok)throw new Error('Download fehlgeschlagen');
+    const buf=new Uint8Array(await r.arrayBuffer());
+    if(fwInfo.size&&buf.length!==fwInfo.size)throw new Error('Datei unvollständig');
+    if(fwInfo.sha256&&crypto.subtle){const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(x=>x.toString(16).padStart(2,'0')).join('');if(h!==fwInfo.sha256)throw new Error('Prüfsumme falsch')}
+    if(buf[0]!==0xE9)throw new Error('keine ESP32-Firmware');
+    await otaSend(buf)}catch(e){$('fwMsg').textContent='Update fehlgeschlagen: '+(e.message||e)}};
+$('tFw').onclick=()=>{document.querySelector('.tabbar [data-v="set"]').click();setTimeout(()=>$('fwTitle').scrollIntoView({behavior:'smooth',block:'start'}),300);checkFw()};
+
+/* ---------- PIN ändern ---------- */
+$('tPin').onclick=()=>{
+  const b=sheet('shPin','PIN ändern');
+  b.innerHTML='<p class="mut">Die neue PIN gilt für neue Kopplungen. Dein iPhone bleibt gekoppelt. Andere Geräte müssen die neue PIN eingeben.</p>'+
+    '<input class="num2" id="pin1" inputmode="numeric" maxlength="6" placeholder="Neue PIN (6 Ziffern)" style="margin-top:14px"><input class="num2" id="pin2" inputmode="numeric" maxlength="6" placeholder="Nochmal" style="margin-top:8px">'+
+    '<div class="btnrow"><button class="btn b" id="pinGo">Speichern</button></div><p class="hint2">Merk sie dir gut. Ohne PIN hilft nur noch der Serielle Monitor per USB.</p>';
+  $('pinGo').onclick=()=>{const a=$('pin1').value.trim(),c=$('pin2').value.trim();
+    if(!/^\d{6}$/.test(a)){toast('Genau 6 Ziffern.');return}if(a!==c){toast('Die PINs sind nicht gleich.');return}
+    if(['123456','111111','654321','000000','123123'].includes(a)||/^(\d)\1+$/.test(a)){toast('Zu leicht zu erraten.');return}
+    if(!needFw('3.2','PIN ändern'))return;send('N'+a);closeSheet('shPin');toast('Neue PIN gespeichert')}};
+
+/* ---------- Backup ---------- */
+$('tBackup').onclick=()=>{
+  const b=sheet('shBackup','Backup');
+  b.innerHTML='<p class="mut small">Sichert Einstellungen, Profile, Effekte, Favoriten, Licht-Shows, Fahrten mit Karten und Rekorde in eine Datei. Speicher sie z. B. in iCloud Drive.</p>'+
+    '<div class="card scard" style="margin-top:12px"><div class="srow"><div class="ico"><svg class="ic"><use href="#i-music"/></svg></div><div class="stx"><b>Songs mitsichern</b><small>Die Datei wird dann deutlich größer.</small></div><div class="srt"><input type="checkbox" class="sw" id="bkAud"></div></div>'+
+    '<div class="srow"><div class="ico"><svg class="ic"><use href="#i-scooter"/></svg></div><div class="stx"><b>Roller-Einstellungen mitsichern</b><small>Helligkeit, Tempo, Bremslicht, Kanäle usw.</small></div><div class="srt"><input type="checkbox" class="sw" id="bkRoller" checked></div></div></div>'+
+    '<div class="btnrow"><button class="btn b" id="bkOut"><svg class="ic"><use href="#i-database-export"/></svg>Backup erstellen</button></div>'+
+    '<div class="btnrow"><label class="btn file"><svg class="ic"><use href="#i-database-import"/></svg>Backup laden<input type="file" id="bkIn" accept=".json,application/json"></label></div><p class="hint2" id="bkMsg"></p>';
+  $('bkOut').onclick=backupOut;$('bkIn').onchange=backupIn};
+async function backupOut(){
+  $('bkMsg').textContent='Sammle Daten …';
+  const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('nova.'))ls[k]=localStorage.getItem(k)}
+  const idb={shows:{},audio:{},tracks:{},tele:{}};
+  for(const x of shows){try{idb.shows[x.id]=await IDB.get('shows',x.id);if($('bkAud').checked){const a=await IDB.get('audio',x.id);if(a)idb.audio[x.id]=b64enc(a)}}catch(e){}}
+  for(const t of trips.filter(t=>t.trk)){try{idb.tracks[t.id]=await IDB.get('tracks',t.id)}catch(e){}}
+  for(const r of store.get('teleList',[])){try{idb.tele[r.id]=await IDB.get('tele',r.id)}catch(e){}}
+  const roller=$('bkRoller').checked&&(cmd||demo)?{bright:S.bright,tempo:S.tempo,auto:S.auto,brakeEn:S.brakeEn,turnEn:S.turnEn,welcome:S.welcome,goodbye:S.goodbye,wel:S.wel,bye:S.bye,fade:S.fade,acc:S.acc,crashEn:S.crashEn,heatLim:S.heatLim,sleepMin:S.sleepMin,map:S.map}:null;
+  const data=JSON.stringify({app:'NOVA',v:1,date:new Date().toISOString(),ls,idb,roller});
+  $('bkMsg').textContent='Fertig – '+Math.round(data.length/1024)+' KB';
+  shareFile('NOVA_Backup_'+fileStamp()+'.json','application/json',data)}
+async function backupIn(){
+  const f=$('bkIn').files[0];$('bkIn').value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||d.app!=='NOVA'||!d.ls)throw new Error('Das ist kein NOVA-Backup.');
+    if(!confirm('Backup vom '+new Date(d.date).toLocaleString('de-DE')+' laden? Die jetzigen Daten in der App werden ersetzt.'))return;
+    $('bkMsg').textContent='Stelle wieder her …';
+    Object.keys(localStorage).filter(k=>k.startsWith('nova.')).forEach(k=>localStorage.removeItem(k));
+    Object.entries(d.ls).forEach(([k,v])=>{if(typeof k==='string'&&k.startsWith('nova.')&&typeof v==='string')localStorage.setItem(k,v)});
+    const I=d.idb||{};
+    for(const [k,v] of Object.entries(I.shows||{}))await IDB.put('shows',k,v);
+    for(const [k,v] of Object.entries(I.audio||{}))await IDB.put('audio',k,b64dec(v).buffer);
+    for(const [k,v] of Object.entries(I.tracks||{}))await IDB.put('tracks',k,v);
+    for(const [k,v] of Object.entries(I.tele||{}))await IDB.put('tele',k,v);
+    if(d.roller&&cmd&&confirm('Auch die Roller-Einstellungen (Helligkeit, Kanäle, …) übernehmen?')){const r=d.roller;
+      ['h'+r.bright,'t'+r.tempo,'a'+(+r.auto),'B'+(+r.brakeEn),'K'+(+r.turnEn),'W'+(+r.welcome),'G'+(+r.goodbye),'w'+(r.wel|0),'g'+(r.bye|0),'f'+(r.fade|0),'A'+(+r.acc),'F'+(+r.crashEn),'H'+(r.heatLim|0),'S'+(r.sleepMin|0)].forEach(c=>send(c));
+      if(/^[0-3]{4}$/.test(r.map||''))send('c'+r.map)}
+    toast('Backup geladen – App startet neu');setTimeout(()=>location.reload(),1200)}
+  catch(e){$('bkMsg').textContent='Laden ging nicht: '+(e.message||e)}}
+
+/* ---------- iPhone-App: Dynamic Island & Mitteilungen ---------- */
+function syncNative(){
+  if(!NAT)return;
+  NAT('cfg',{island:!!cfg.island,notify:!!cfg.notify,chargeV:+cfg.chgTarget?vOfPct(+cfg.chgTarget):0,names:NAMES,name:cfg.name||''}).catch(()=>{})}
+
+/* ---------- Gemeinsam ---------- */
+function renderExtra(){
+  renderTimer();renderLightSettings();renderCharge();renderFwInfo();
+  if(S.dg&&$('dgKv'))renderDiag();
+  if(S.file===1&&$('slBar'))$('slBar').style.width=(S.fileP||0)+'%'}
+function featInit(){
+  renderProfiles();bindLightSettings();renderStats();renderTele();checkBadges(true);
+  bindCfg('chgTarget','chgTarget',1);$('chgTarget').addEventListener('change',syncNative);
+  if(!APP)document.querySelectorAll('.nat').forEach(e=>e.style.display='none');
+  bindCfg('sIsland','island');bindCfg('sNotify','notify');
+  $('sIsland').addEventListener('change',()=>{syncNative();if(cfg.island&&!hasCap('activity'))toast('Dafür die neue NOVA-App installieren.')});
+  $('sNotify').addEventListener('change',async()=>{if(cfg.notify&&NAT&&hasCap('notify')){try{const ok=await NAT('notifyPerm',{});if(!ok){toast('Mitteilungen sind in den iPhone-Einstellungen aus.')}}catch(e){}}syncNative()});
+  syncNative();checkFw();
+  setInterval(()=>{renderTimer();if(tele)renderTele();if(cmd||demo)chargeTick()},1000);
+  if(chg&&chg.on&&Date.now()-(chg.pts.length?chg.pts[chg.pts.length-1][0]:0)>2*3600e3){chg={on:false};store.set('chg',chg)}
+  renderCharge()}
+
+
 /* ---------- Start ---------- */
 if(!BT){$('gConn').disabled=true;$('gmsg').textContent=/iPhone|iPad/.test(navigator.userAgent)?'Bluetooth geht hier nicht – öffne NOVA in der App oder in Bluefy.':'Bluetooth geht in diesem Browser nicht – Chrome oder Edge nehmen.'}
 renderFx();renderFavs();renderTrips();renderTrip();gps($('sGps').checked);renderPark();sunInfo();
-setConn(false);requestAnimationFrame(frame);renderShows();
+setConn(false);requestAnimationFrame(frame);renderShows();featInit();
 requestAnimationFrame(()=>{tabInd();reveal($('v-dash'))});
 if(urlMode!==null)$('gmsg').textContent='Kurzbefehl: „'+NAMES[urlMode]+'“ – wird nach dem Verbinden eingeschaltet.';
 autoConnect();

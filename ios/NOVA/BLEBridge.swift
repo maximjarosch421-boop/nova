@@ -18,6 +18,9 @@ final class BLEBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
     private var pRead: [String: [Int]] = [:]
     private var pWrite: [String: [Int]] = [:]
     private var pNotify: [String: [Int]] = [:]
+    private var pRSSI: [String: [Int]] = [:]
+    private var internalRead: Set<String> = []
+    private static let stateUUID = "7a1e0003-4b2a-4c3d-9e5f-1a2b3c4d5e6f"
 
     // Geräteauswahl
     private var picker: DevicePicker?
@@ -41,6 +44,19 @@ final class BLEBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
               WebViewController.isTrusted(message.webView?.url) else { return }
         guard let body = message.body as? [String: Any], let id = body["id"] as? Int, let cmd = body["cmd"] as? String else { return }
         let a = body["args"] as? [String: Any] ?? [:]
+        switch cmd {
+        case "cfg":
+            NativeExtras.shared.apply(cfg: a); ok(id, true); return
+        case "notifyPerm":
+            NativeExtras.shared.requestPermission { [weak self] granted in self?.ok(id, granted) }; return
+        case "notify":
+            NativeExtras.shared.post(a["title"] as? String ?? "NOVA", a["body"] as? String ?? ""); ok(id, true); return
+        case "share":
+            guard let b = a["b64"] as? String, let d = Data(base64Encoded: b) else { return fail(id, "DataError", "Keine Daten.") }
+            let shown = NativeExtras.shared.share(name: a["name"] as? String ?? "NOVA.txt", data: d, from: presenter)
+            return shown ? ok(id, true) : fail(id, "AbortError", "Teilen nicht möglich.")
+        default: break
+        }
         ready(id) { [weak self] in self?.handle(id, cmd, a) }
     }
 
@@ -72,6 +88,11 @@ final class BLEBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
             pConnect[pid, default: []].append(id)
             p.delegate = self
             cm.connect(p, options: nil)
+        case "rssi":
+            guard let p = peripherals[pid], p.state == .connected else { return fail(id, "NetworkError", "Nicht verbunden.") }
+            pRSSI[pid, default: []].append(id)
+            p.delegate = self
+            p.readRSSI()
         case "disconnect":
             if let p = peripherals[pid] { cm.cancelPeripheralConnection(p) }
             ok(id, true)
@@ -183,7 +204,14 @@ final class BLEBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
         for dict in [\BLEBridge.pService, \BLEBridge.pChar, \BLEBridge.pRead, \BLEBridge.pWrite, \BLEBridge.pNotify] {
             for (k, ids) in self[keyPath: dict] where k.hasPrefix(pid) { ids.forEach { fail($0, "NetworkError", msg) }; self[keyPath: dict][k] = nil }
         }
+        for i in pRSSI.removeValue(forKey: pid) ?? [] { fail(i, "NetworkError", msg) }
+        NativeExtras.shared.disconnected()
         event("disc", ["id": pid])
+    }
+
+    func peripheral(_ p: CBPeripheral, didReadRSSI RSSI: NSNumber, error: Error?) {
+        let ids = pRSSI.removeValue(forKey: p.identifier.uuidString) ?? []
+        if let e = error { ids.forEach { fail($0, "NetworkError", e.localizedDescription) } } else { ids.forEach { ok($0, RSSI.intValue) } }
     }
 
     func peripheral(_ p: CBPeripheral, didDiscoverServices error: Error?) {
@@ -208,6 +236,21 @@ final class BLEBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
 
     func peripheral(_ p: CBPeripheral, didUpdateValueFor ch: CBCharacteristic, error: Error?) {
         let k = key(p, ch)
+        let isState = Self.norm(ch.uuid) == Self.stateUUID
+        // eigene Leseanfrage im Hintergrund (Dynamic Island, Mitteilungen)
+        if internalRead.remove(k) != nil {
+            if error == nil, let v = ch.value { NativeExtras.shared.state(v, device: p.name) }
+            if pRead[k]?.isEmpty ?? true { return }      // niemand aus der Web-App wartet
+        } else if isState, error == nil, let v = ch.value, pRead[k]?.isEmpty == false {
+            NativeExtras.shared.state(v, device: p.name)
+        }
+        // Benachrichtigung im Hintergrund: den ganzen Status selbst lesen, weil die Web-App dann schläft
+        if isState, ch.isNotifying, error == nil, pRead[k] == nil,
+           UIApplication.shared.applicationState != .active,
+           NativeExtras.shared.island || NativeExtras.shared.notify {
+            internalRead.insert(k)
+            p.readValue(for: ch)
+        }
         let b64 = (ch.value ?? Data()).base64EncodedString()
         if let ids = pRead.removeValue(forKey: k), !ids.isEmpty {
             if let e = error { ids.forEach { fail($0, "SecurityError", Self.explain(e)) } }

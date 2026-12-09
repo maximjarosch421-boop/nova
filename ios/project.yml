@@ -9,12 +9,16 @@ targets:
     platform: iOS
     sources:
       - path: NOVA
+      - path: Shared
+    dependencies:
+      - target: NOVAWidget
+        embed: true
     info:
       path: NOVA/Info.plist
       properties:
         CFBundleDisplayName: NOVA
-        CFBundleShortVersionString: "1.1"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "1.2"
+        CFBundleVersion: "3"
         UILaunchScreen:
           UIColorName: LaunchBG
         NSBluetoothAlwaysUsageDescription: NOVA verbindet sich per Bluetooth mit den Lichtern an deinem Roller.
@@ -26,6 +30,9 @@ targets:
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         ITSAppUsesNonExemptEncryption: false
+        NSSupportsLiveActivities: true
+        UIBackgroundModes:
+          - bluetooth-central
         CFBundleURLTypes:
           - CFBundleURLName: de.maximjarosch.nova.kurzbefehl
             CFBundleURLSchemes:
@@ -40,3 +47,28 @@ targets:
         CODE_SIGNING_ALLOWED: "NO"
         CODE_SIGNING_REQUIRED: "NO"
         CODE_SIGN_IDENTITY: ""
+  NOVAWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.1"
+    sources:
+      - path: NOVAWidget
+      - path: Shared
+    info:
+      path: NOVAWidget/Info.plist
+      properties:
+        CFBundleDisplayName: NOVA
+        CFBundleShortVersionString: "1.2"
+        CFBundleVersion: "3"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.maximjarosch.nova.widget
+        PRODUCT_NAME: NOVAWidget
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        CODE_SIGN_IDENTITY: ""
+        APPLICATION_EXTENSION_API_ONLY: "YES"

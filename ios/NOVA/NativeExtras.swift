@@ -1,0 +1,105 @@
+import UIKit
+import UserNotifications
+#if canImport(ActivityKit)
+import ActivityKit
+#endif
+
+/// Dynamic Island, Mitteilungen und Teilen – wird aus BLEBridge benutzt.
+final class NativeExtras {
+    static let shared = NativeExtras()
+
+    // Einstellungen aus der Web-App
+    var island = false
+    var notify = false
+    var chargeV = 0.0
+    var names: [String] = []
+    var rider = ""
+
+    private var lastAlarm = false, lastCrash = false, chargeSent = false
+    private var lastContent = ""
+    private var connectedName = "JoyorS5-Licht"
+
+    func apply(cfg a: [String: Any]) {
+        island = a["island"] as? Bool ?? false
+        notify = a["notify"] as? Bool ?? false
+        chargeV = a["chargeV"] as? Double ?? 0
+        names = a["names"] as? [String] ?? names
+        rider = a["name"] as? String ?? ""
+        if !island { endActivity() }
+    }
+
+    // MARK: Zustand vom Roller (JSON aus der Status-Characteristic)
+    func state(_ data: Data, device: String?) {
+        guard let j = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return }
+        if let d = device { connectedName = d }
+        let mode = j["mode"] as? Int ?? 0
+        let v = (j["v"] as? NSNumber)?.doubleValue ?? 0
+        let alarm = j["alarm"] as? Bool ?? false
+        let crash = j["crash"] as? Bool ?? false
+        let pct = v > 1 ? Int((max(0, min(1, (v - 39) / (54.6 - 39))) * 100).rounded()) : 0
+
+        if notify {
+            if alarm && !lastAlarm { post("Alarm!", "Dein Roller wurde bewegt.") }
+            if crash && !lastCrash { post("Sturz erkannt", "Der Warnblinker ist an. Alles okay?") }
+            if chargeV > 0, v >= chargeV, !chargeSent { chargeSent = true; post("Akku geladen", "Akku bei \(pct) % – du kannst abstecken.") }
+        }
+        if v < chargeV - 0.6 { chargeSent = false }
+        lastAlarm = alarm; lastCrash = crash
+
+        if island {
+            let name = mode >= 0 && mode < names.count ? names[mode] : "Modus \(mode)"
+            updateActivity(mode: name, modeId: mode, battery: pct, volt: v, alarm: alarm)
+        }
+    }
+    func disconnected() { endActivity() }
+
+    // MARK: Mitteilungen
+    func requestPermission(_ done: @escaping (Bool) -> Void) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { ok, _ in DispatchQueue.main.async { done(ok) } }
+    }
+    func post(_ title: String, _ body: String) {
+        let c = UNMutableNotificationContent()
+        c.title = title; c.body = body; c.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: UUID().uuidString, content: c, trigger: nil))
+    }
+
+    // MARK: Dynamic Island
+    private var activityRef: Any?
+    private func updateActivity(mode: String, modeId: Int, battery: Int, volt: Double, alarm: Bool) {
+        #if canImport(ActivityKit)
+        guard #available(iOS 16.1, *) else { return }
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+        let key = "\(modeId)|\(battery)|\(Int(volt * 10))|\(alarm)"
+        if key == lastContent, activityRef != nil { return }
+        lastContent = key
+        let st = NovaAttributes.ContentState(mode: mode, modeId: modeId, battery: battery, volt: volt, alarm: alarm)
+        if let a = activityRef as? Activity<NovaAttributes> {
+            Task { await a.update(using: st) }
+        } else {
+            let attr = NovaAttributes(name: rider.isEmpty ? connectedName : rider, start: Date())
+            activityRef = try? Activity.request(attributes: attr, contentState: st, pushType: nil)
+        }
+        #endif
+    }
+    func endActivity() {
+        #if canImport(ActivityKit)
+        guard #available(iOS 16.1, *) else { return }
+        lastContent = ""
+        if let a = activityRef as? Activity<NovaAttributes> { Task { await a.end(dismissalPolicy: .immediate) } }
+        activityRef = nil
+        for a in Activity<NovaAttributes>.activities { Task { await a.end(dismissalPolicy: .immediate) } }
+        #endif
+    }
+
+    // MARK: Teilen (Export-Dateien)
+    func share(name: String, data: Data, from vc: UIViewController?) -> Bool {
+        let safe = name.replacingOccurrences(of: "/", with: "_")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(safe)
+        do { try data.write(to: url, options: .atomic) } catch { return false }
+        guard let vc else { return false }
+        let av = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+        if let pop = av.popoverPresentationController { pop.sourceView = vc.view; pop.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.maxY - 80, width: 1, height: 1) }
+        vc.present(av, animated: true)
+        return true
+    }
+}

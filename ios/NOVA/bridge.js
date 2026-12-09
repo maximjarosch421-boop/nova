@@ -2,6 +2,7 @@
 (function () {
   if (!window.webkit || !window.webkit.messageHandlers || !window.webkit.messageHandlers.nova) return;
   window.NOVA_APP = true;
+  window.NOVA_CAPS = ['rssi', 'share', 'notify', 'activity', 'cfg'];
   var pending = {}, seq = 0, devices = {}, chars = {};
 
   function call(cmd, args) {
@@ -74,6 +75,7 @@
 
   function Dev(id, name) { ET.call(this); this.id = id; this.name = name || null; this.gatt = new Gatt(this); devices[id] = this; }
   Dev.prototype = Object.create(ET.prototype);
+  Dev.prototype.readRSSI = function () { return call('rssi', { id: this.id }); };
   function dev(id, name) { var d = devices[id] || new Dev(id, name); if (name) d.name = name; return d; }
 
   window.__novaEvent = function (type, d) {
@@ -100,5 +102,7 @@
     getAvailability: function () { return Promise.resolve(true); },
     addEventListener: function () {}, removeEventListener: function () {}
   };
+  // weitere Funktionen der iPhone-App (Teilen, Mitteilungen, Dynamic Island)
+  window.novaNative = function (cmd, args) { return call(cmd, args || {}); };
   try { Object.defineProperty(navigator, 'bluetooth', { value: bt, configurable: true }); } catch (e) { navigator.bluetooth = bt; }
 })();
