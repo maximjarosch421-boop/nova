@@ -14,4 +14,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         window = w
         return true
     }
+
+    // nova://licht?m=3 aus der Kurzbefehle-App
+    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        (window?.rootViewController as? WebViewController)?.open(shortcut: url)
+        return url.scheme == "nova"
+    }
 }

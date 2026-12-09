@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'ios/**'
+      - 'index.html'
       - '.github/workflows/ios-app.yml'
 
 permissions:

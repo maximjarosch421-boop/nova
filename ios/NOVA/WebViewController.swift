@@ -6,6 +6,20 @@ import WebKit
 final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDelegate {
     static let remoteURL = URL(string: "https://maximjarosch421-boop.github.io/nova/")!
 
+    /// Nur die eigene NOVA-Seite (oder die mitgelieferte Kopie) darf Bluetooth und Mikrofon benutzen.
+    /// Andere Seiten unter maximjarosch421-boop.github.io (z. B. andere Projekte) zählen NICHT dazu.
+    static func isTrusted(_ url: URL?) -> Bool {
+        guard let url else { return false }
+        if url.isFileURL { return url.path.hasPrefix(Bundle.main.bundlePath) }
+        let base = remoteURL.path.hasSuffix("/") ? String(remoteURL.path.dropLast()) : remoteURL.path
+        return url.scheme == "https" && url.host == remoteURL.host && url.port == nil
+            && (url.path == base || url.path.hasPrefix(base + "/"))
+    }
+    static func isTrusted(_ origin: WKSecurityOrigin) -> Bool {
+        if origin.protocol == "file" { return true }
+        return origin.protocol == "https" && origin.host == remoteURL.host && origin.port == 0
+    }
+
     private var web: WKWebView!
     private var bridge: BLEBridge!
     private var loadedFallback = false
@@ -35,12 +49,31 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         web.allowsBackForwardNavigationGestures = false
         web.navigationDelegate = self
         web.uiDelegate = self
+        #if DEBUG
         if #available(iOS 16.4, *) { web.isInspectable = true }
+        #endif
         web.customUserAgent = nil
         view = web
 
         bridge = BLEBridge(webView: web, presenter: self)
         ucc.add(bridge, name: "nova")
+    }
+
+    /// Kurzbefehl-Link wie nova://licht?m=3 – Modus nach dem Verbinden einschalten
+    private var pendingMode: Int?
+    func open(shortcut url: URL) {
+        guard url.scheme == "nova" else { return }
+        let m = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "m" }?.value.flatMap(Int.init)
+        guard let m, (0...15).contains(m) else { return }
+        if web?.url != nil, !web.isLoading {
+            web.evaluateJavaScript("window.novaShortcut&&window.novaShortcut(\(m))", completionHandler: nil)
+        } else { pendingMode = m }
+    }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        if let m = pendingMode {
+            pendingMode = nil
+            webView.evaluateJavaScript("window.novaShortcut&&window.novaShortcut(\(m))", completionHandler: nil)
+        }
     }
 
     override func viewDidLoad() {
@@ -60,20 +93,18 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { loadFallback() }
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { loadFallback() }
 
-    // Externe Links (z. B. Apple Karten) außerhalb der App öffnen
+    // Nur die NOVA-Seite bleibt in der App, alles andere (z. B. Apple Karten) öffnet außerhalb
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-        if let url = action.request.url, let host = url.host,
-           url.scheme?.hasPrefix("http") == true,
-           host != Self.remoteURL.host, action.targetFrame?.isMainFrame != false || action.targetFrame == nil {
-            UIApplication.shared.open(url)
-            decisionHandler(.cancel); return
-        }
-        decisionHandler(.allow)
+        guard let url = action.request.url else { return decisionHandler(.cancel) }
+        if url.scheme == "about" || url.scheme == "data" || url.scheme == "blob" { return decisionHandler(.allow) }
+        if Self.isTrusted(url) { return decisionHandler(.allow) }
+        if let s = url.scheme, ["http", "https", "maps", "tel", "mailto"].contains(s) { UIApplication.shared.open(url) }
+        decisionHandler(.cancel)
     }
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if let url = action.request.url { UIApplication.shared.open(url) }
+        if let url = action.request.url, let s = url.scheme, ["http", "https", "maps"].contains(s) { UIApplication.shared.open(url) }
         return nil
     }
 
@@ -82,7 +113,7 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
                  initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
                  decisionHandler: @escaping (WKPermissionDecision) -> Void) {
-        decisionHandler(.grant)
+        decisionHandler(frame.isMainFrame && Self.isTrusted(origin) && type == .microphone ? .grant : .deny)
     }
 
     // alert / confirm / prompt

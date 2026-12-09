@@ -366,7 +366,8 @@ void setupBLE() {
   sec.setAuthenticationMode(true, true, true);          // Kopplung merken, Schutz gegen Mithören, Secure Connections
   sec.onAuthenticationComplete([](const BLEConnInfo& c, bool ok) {
     if (ok) { authFails = 0; return; }
-    if (++authFails >= MAX_FAILS) { lockUntil = millis() + LOCK_MS; authFails = 0; Serial.println("Zu viele falsche PINs – 10 min gesperrt"); }
+    authFails = authFails + 1;
+    if (authFails >= MAX_FAILS) { lockUntil = millis() + LOCK_MS; authFails = 0; Serial.println("Zu viele falsche PINs – 10 min gesperrt"); }
     server.disconnect(c.getHandle());
   });
 

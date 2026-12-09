@@ -35,6 +35,10 @@ final class BLEBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
 
     // MARK: - JS <-> Native
     func userContentController(_ ucc: WKUserContentController, didReceive message: WKScriptMessage) {
+        // Nur die NOVA-Seite im Hauptfenster darf Bluetooth steuern – keine fremden Seiten oder iframes.
+        guard message.frameInfo.isMainFrame,
+              WebViewController.isTrusted(message.frameInfo.securityOrigin),
+              WebViewController.isTrusted(message.webView?.url) else { return }
         guard let body = message.body as? [String: Any], let id = body["id"] as? Int, let cmd = body["cmd"] as? String else { return }
         let a = body["args"] as? [String: Any] ?? [:]
         ready(id) { [weak self] in self?.handle(id, cmd, a) }
@@ -169,7 +173,7 @@ final class BLEBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
 
     func centralManager(_ central: CBCentralManager, didFailToConnect p: CBPeripheral, error: Error?) {
         let pid = p.identifier.uuidString
-        (pConnect.removeValue(forKey: pid) ?? []).forEach { fail($0, "NetworkError", error?.localizedDescription ?? "Verbindung fehlgeschlagen.") }
+        (pConnect.removeValue(forKey: pid) ?? []).forEach { fail($0, "NetworkError", error.map(Self.explain) ?? "Verbindung fehlgeschlagen.") }
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral p: CBPeripheral, error: Error?) {
@@ -206,7 +210,7 @@ final class BLEBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
         let k = key(p, ch)
         let b64 = (ch.value ?? Data()).base64EncodedString()
         if let ids = pRead.removeValue(forKey: k), !ids.isEmpty {
-            if let e = error { ids.forEach { fail($0, "NetworkError", e.localizedDescription) } }
+            if let e = error { ids.forEach { fail($0, "SecurityError", Self.explain(e)) } }
             else { ids.forEach { ok($0, b64) } }
             return
         }
@@ -219,12 +223,12 @@ final class BLEBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
         let k = key(p, ch)
         guard var ids = pWrite[k], !ids.isEmpty else { return }
         let first = ids.removeFirst(); pWrite[k] = ids.isEmpty ? nil : ids
-        if let e = error { fail(first, "NetworkError", e.localizedDescription) } else { ok(first, true) }
+        if let e = error { fail(first, "SecurityError", Self.explain(e)) } else { ok(first, true) }
     }
 
     func peripheral(_ p: CBPeripheral, didUpdateNotificationStateFor ch: CBCharacteristic, error: Error?) {
         let ids = pNotify.removeValue(forKey: key(p, ch)) ?? []
-        if let e = error { ids.forEach { fail($0, "NetworkError", e.localizedDescription) } } else { ids.forEach { ok($0, true) } }
+        if let e = error { ids.forEach { fail($0, "SecurityError", Self.explain(e)) } } else { ids.forEach { ok($0, true) } }
     }
 
     // MARK: - Helfer
@@ -258,6 +262,17 @@ final class BLEBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
         return "null"
     }
     private func ok(_ id: Int, _ v: Any) { js("window.__novaResolve(\(id),true,\(json(v)))") }
+    /// iOS-Fehler zur Kopplung verständlich machen
+    static func explain(_ e: Error) -> String {
+        let ns = e as NSError
+        if ns.domain == CBATTErrorDomain, [5, 8, 15].contains(ns.code) {
+            return "Kopplung nötig – gib die PIN aus der Firmware ein."
+        }
+        if ns.domain == CBErrorDomain, ns.code == 14 {   // peerRemovedPairingInformation
+            return "Die Kopplung passt nicht mehr. iPhone-Einstellungen → Bluetooth → JoyorS5-Licht → „Dieses Gerät ignorieren“, dann neu verbinden."
+        }
+        return e.localizedDescription
+    }
     private func fail(_ id: Int, _ name: String, _ msg: String) { js("window.__novaResolve(\(id),false,\(json(["name": name, "message": msg])))") }
     private func event(_ t: String, _ d: [String: Any]) { js("window.__novaEvent(\(json(t)),\(json(d)))") }
 }

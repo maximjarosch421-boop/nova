@@ -1,14 +1,24 @@
 # NOVA – Licht-Steuerung für den Joyor S5
 
-ESP32 + Bluetooth + Web-App fürs iPhone (läuft in **Bluefy**).
+ESP32 + Bluetooth + App fürs iPhone (eigene App per SideStore, oder die Web-App in **Bluefy**).
 
 ## App
-`index.html` – wird über GitHub Pages ausgeliefert. In Bluefy die Pages-Adresse öffnen.
+- `index.html` – Web-App, wird über GitHub Pages ausgeliefert. Läuft komplett offline (keine fremden Server, keine Schriften/Icons aus dem Netz).
+- `ios/` – iPhone-App (WKWebView + Bluetooth-Brücke). Wird bei jeder Änderung automatisch gebaut → Release „app“ → `NOVA.ipa`.
+- Kurzbefehle in der iPhone-App: `nova://licht?m=3` (Warnblinker), `m=8` (alle an) usw.
+
+## Firmware & Sicherheit
+- `firmware/NOVA_Firmware.ino` (v3.1) – ESP32-Core **4.x** (3.3.x geht auch). Partition „Minimal SPIFFS (1.9MB APP with OTA)“.
+- **Vor dem Hochladen oben bei `NOVA_PIN` eine eigene 6-stellige PIN eintragen** – ohne PIN bricht das Kompilieren ab.
+  Danach geht Bluetooth nur noch nach Kopplung mit dieser PIN (das iPhone fragt einmal danach).
+- 5 falsche PINs → 10 Minuten gesperrt. Neue PIN → alle alten Kopplungen werden gelöscht.
+- Verbindet das iPhone nicht mehr: Einstellungen → Bluetooth → JoyorS5-Licht → „Dieses Gerät ignorieren“, neu verbinden.
+- Der Workflow „Firmware prüfen“ baut die Firmware bei jeder Änderung mit beiden Cores.
 
 ## Ordner
 | Ordner | Inhalt |
 |---|---|
-| `firmware/` | `NOVA_Firmware.ino` (v3.0) – Arduino-IDE, Partition „Minimal SPIFFS (1.9MB APP with OTA)“ |
+| `firmware/` | `NOVA_Firmware.ino` (v3.1) – Arduino-IDE |
 | `platine/v1/` | Platine für einfarbige 12-V-Lichter (z. B. TrottOne): Gerber, BOM, CPL |
 | `platine/v2-rgb/` | Platine für RGB-LEDs (WS2812/WS2815) |
 | `3d-druck/` | Licht-Abdeckungen im TrottOne-Stil für RGB-Scheiben (23 mm) |
