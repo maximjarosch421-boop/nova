@@ -8,12 +8,13 @@ ESP32 + Bluetooth + App fürs iPhone (eigene App per SideStore, oder die Web-App
 - Kurzbefehle in der iPhone-App: `nova://licht?m=3` (Warnblinker), `m=8` (alle an) usw.
 
 ## Firmware & Sicherheit
-- `firmware/NOVA_Firmware.ino` (v3.1) – ESP32-Core **4.x** (3.3.x geht auch). Partition „Minimal SPIFFS (1.9MB APP with OTA)“.
-- **Vor dem Hochladen oben bei `NOVA_PIN` eine eigene 6-stellige PIN eintragen** – ohne PIN bricht das Kompilieren ab.
-  Danach geht Bluetooth nur noch nach Kopplung mit dieser PIN (das iPhone fragt einmal danach).
-- 5 falsche PINs → 10 Minuten gesperrt. Neue PIN → alle alten Kopplungen werden gelöscht.
+- `firmware/NOVA_Firmware.ino` (v3.2) – ESP32-Core **4.x** (3.3.x geht auch). Partition „Minimal SPIFFS (1.9MB APP with OTA)“.
+- **Beim ersten Hochladen per USB oben bei `NOVA_PIN` deine 6-stellige PIN eintragen.** Sie wird im ESP32 gespeichert.
+  Danach geht Bluetooth nur nach Kopplung mit dieser PIN (das iPhone fragt einmal danach).
+- Spätere Updates direkt in der App: Mehr → Firmware → „Neueste von GitHub aufspielen“ (`fw/nova.bin`, ohne PIN gebaut, mit Prüfsumme). Die gespeicherte PIN bleibt.
+- PIN ändern: Mehr → PIN ändern. 5 falsche PINs → 10 Minuten gesperrt.
 - Verbindet das iPhone nicht mehr: Einstellungen → Bluetooth → JoyorS5-Licht → „Dieses Gerät ignorieren“, neu verbinden.
-- Der Workflow „Firmware prüfen“ baut die Firmware bei jeder Änderung mit beiden Cores.
+- Der Workflow „Firmware prüfen“ baut mit beiden Cores und legt die fertige Firmware nach `fw/`.
 
 ## Ordner
 | Ordner | Inhalt |
