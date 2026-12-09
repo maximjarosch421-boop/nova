@@ -146,12 +146,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 .toast.on{opacity:1;transform:translateX(-50%)}
 .fxb.mus.on{border-color:var(--cy);box-shadow:0 0 18px -4px var(--cy)}.fxb.mus.on i{color:var(--cy)}
 </style>
-<section class="view act" id="v-dash">
+<div id="banners">
   <div id="alarmBox"><i class="ti ti-alarm"></i><div style="flex:1"><b>Alarm!</b><small>Der Roller wurde bewegt.</small></div><button class="btn r" id="alarmOff">Aus</button></div>
   <div class="ban red" id="crashBox"><i class="ti ti-car-crash"></i><div style="flex:1"><b>Sturz erkannt!</b><small>Warnblinker ist an. Alles okay?</small></div><button class="btn r" id="crashOk">Alles okay</button></div>
   <div class="ban org" id="lowBox"><i class="ti ti-battery-1"></i><div style="flex:1"><b>Akku fast leer</b><small id="lowTxt">–</small></div><button class="btn" id="lowOk">OK</button></div>
   <div class="ban org" id="hotBox"><i class="ti ti-temperature"></i><div style="flex:1"><b>Gehäuse heiß</b><small>Lichter sind gedimmt, bis es abkühlt.</small></div></div>
-
+</div>
+<section class="view act" id="v-dash">
   <div class="card hero">
     <div class="hrow">
       <div><div class="spd"><span id="spd">0</span><small>km/h</small></div>
@@ -204,6 +205,14 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
     </div>
   </div>
 
+  <div class="card list">
+    <div class="row"><i class="ti ti-gauge"></i>Tempo<input type="range" id="t" min="200" max="700" step="10" value="380"></div>
+    <div class="row"><i class="ti ti-sun"></i>Helligkeit<input type="range" id="h" min="5" max="100" value="100"></div>
+    <div class="row"><i class="ti ti-hand-finger"></i>Tap-Tempo<button id="tap" class="tapb">TAP</button></div>
+  </div>
+
+</section>
+<section class="view" id="v-fx">
   <div class="card" id="favCard">
     <div class="chead"><i class="ti ti-star"></i><span>Favoriten</span><button class="act" id="favEdit">Bearbeiten</button></div>
     <div class="chipsrow" id="favs"></div>
@@ -229,6 +238,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
     <div class="chipsrow" id="myfx"></div>
   </div>
 
+</section>
+<section class="view" id="v-stats">
   <div class="card" id="tripCard">
     <div class="chead"><i class="ti ti-route"></i><span>Fahrt</span><button class="act" id="tripEnd">Beenden</button></div>
     <div class="g4">
@@ -273,11 +284,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
     <div class="btnrow" style="padding-bottom:0"><button class="btn" id="parkNow"><i class="ti ti-map-pin"></i>Jetzt merken</button><a class="btn y" id="parkGo" target="_blank" rel="noopener" style="text-decoration:none"><i class="ti ti-map-2"></i>In Karten öffnen</a></div>
   </div>
 
-  <div class="card list">
-    <div class="row"><i class="ti ti-gauge"></i>Tempo<input type="range" id="t" min="200" max="700" step="10" value="380"></div>
-    <div class="row"><i class="ti ti-sun"></i>Helligkeit<input type="range" id="h" min="5" max="100" value="100"></div>
-    <div class="row"><i class="ti ti-hand-finger"></i>Tap-Tempo<button id="tap" class="tapb">TAP</button></div>
-  </div>
 </section>
 
 <!-- ================= EINSTELLUNGEN ================= -->
@@ -485,8 +491,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 </style>
 <div class="toast" id="toast"></div>
 <nav class="tabbar">
-  <button class="act" data-v="dash" aria-label="Dashboard"><i class="ti ti-layout-grid"></i></button>
-  <button data-v="set" aria-label="Einstellungen"><i class="ti ti-settings"></i></button>
+  <button class="act" data-v="dash" aria-label="Licht"><i class="ti ti-bulb"></i><span>Licht</span></button>
+  <button data-v="fx" aria-label="Effekte"><i class="ti ti-sparkles"></i><span>Effekte</span></button>
+  <button data-v="stats" aria-label="Stats"><i class="ti ti-chart-bar"></i><span>Stats</span></button>
+  <button data-v="set" aria-label="Einstellungen"><i class="ti ti-settings"></i><span>Mehr</span></button>
 </nav>
 
 <script>
@@ -495,7 +503,7 @@ const SVC='7a1e0001-4b2a-4c3d-9e5f-1a2b3c4d5e6f',CMD='7a1e0002-4b2a-4c3d-9e5f-1a
       STA='7a1e0003-4b2a-4c3d-9e5f-1a2b3c4d5e6f',OTA='7a1e0004-4b2a-4c3d-9e5f-1a2b3c4d5e6f';
 const NAMES=['Aus','Blinker links','Blinker rechts','Warnblinker','Lauflicht','Wechsel','Strobo','Breathing','Alle an','Vorne an','Hinten an','Polizei','SOS','Startsequenz','Finden','Eigener Effekt','Musik'];
 const ANIM=[4,5,6,7,11,12];
-const TITLES={dash:'NOVA',set:'Einstellungen'};
+const TITLES={dash:'NOVA',fx:'Effekte',stats:'Stats',set:'Einstellungen'};
 const BT=navigator.bluetooth||navigator.webble;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -560,9 +568,6 @@ function render(){
     if(p>cfg.lowPct+5)lowWarned=false}
   else $('range').textContent='N/A';
   // Messungen
-  $('measCard').classList.toggle('hidden',!S.live&&!meas.t25b&&!meas.leanL&&!meas.leanR);
-  $('parkCard').classList.toggle('hidden',!park&&!cfg.park);
-  $('tripCard').classList.toggle('hidden',!$('sGps').checked);
   $('gaugeBox').style.display=S.live?'':'none';$('liveHint').style.display=S.live?'none':'';
   $('ndl').style.transform='rotate('+Math.max(-60,Math.min(60,S.lean||0))+'deg)';$('leanV').textContent=Math.round(Math.abs(S.lean||0))+'°';
   const f2=x=>x.toFixed(2).replace('.',',');
@@ -1053,6 +1058,14 @@ h1{font-size:21px!important}#logo{width:26px!important;height:26px!important;bor
 .ban i,#alarmBox i{color:var(--yel)!important}.ban small,#alarmBox small{color:#c4c6cc!important}
 #mn .brk{color:#fff}
 .tile .sq,.tile.on .sq{--c:var(--yel)}
+</style>
+
+<style>
+.tabbar{width:min(92%,360px)!important;padding:6px!important;border-radius:22px!important;display:flex;justify-content:space-between}
+.tabbar button{flex:1;height:48px!important;font-size:20px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:16px!important;color:#7b8190}
+.tabbar button span{font:500 10px Inter,sans-serif;letter-spacing:0}
+.tabbar button.act{color:var(--yel)}
+body{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
 </style>
 </body>
 </html>
