@@ -1,0 +1,56 @@
+name: iPhone-App bauen
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ios/**'
+      - '.github/workflows/ios-app.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: XcodeGen installieren
+        run: brew install xcodegen
+
+      - name: Web-App als Offline-Kopie beilegen
+        run: cp index.html ios/NOVA/index.html
+
+      - name: Xcode-Projekt erzeugen
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: App bauen (unsigniert)
+        working-directory: ios
+        run: |
+          xcodebuild -project NOVA.xcodeproj -scheme NOVA -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 60
+          test -d build/Build/Products/Release-iphoneos/NOVA.app
+
+      - name: IPA packen
+        working-directory: ios
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/NOVA.app Payload/
+          zip -qr NOVA.ipa Payload
+          ls -la NOVA.ipa
+
+      - name: Als Download bereitstellen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app
+          name: NOVA iPhone-App
+          body: |
+            Neueste NOVA-App fürs iPhone (unsigniert).
+            Mit SideStore installieren: Datei NOVA.ipa herunterladen → in SideStore unter „Meine Apps“ auf „+“ tippen → NOVA.ipa wählen.
+          files: ios/NOVA.ipa
+          make_latest: true

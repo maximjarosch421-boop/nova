@@ -1,0 +1,5 @@
+ios/NOVA/index.html
+ios/build/
+ios/Payload/
+ios/*.ipa
+ios/NOVA.xcodeproj/
