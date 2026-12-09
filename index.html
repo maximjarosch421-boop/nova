@@ -762,9 +762,10 @@ $('sStreet').addEventListener('change',()=>{if(!cfg.street){street=false;render(
 $('sSun').addEventListener('change',()=>{if(cfg.sun&&cfg.lat===null&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{cfg.lat=p.coords.latitude;cfg.lon=p.coords.longitude;saveCfg();sunInfo()},()=>{})});
 
 /* ---------- Vollbild ---------- */
-const docEl=document.documentElement,fsReq=docEl.requestFullscreen||docEl.webkitRequestFullscreen||docEl.webkitRequestFullScreen;
+const docEl=document.documentElement,isPhone=/iPhone|iPod/.test(navigator.userAgent),fsReq=isPhone?null:(docEl.requestFullscreen||docEl.webkitRequestFullscreen||docEl.webkitRequestFullScreen);
 const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 function goFs(){if(fsReq&&!fsOn()){try{const r=fsReq.call(docEl);if(r&&r.catch)r.catch(()=>{})}catch(e){}}}
+if(!fsReq){const r=$('sFs').closest('.srow');if(r)r.style.display='none'}
 if(fsReq){$('fsBtn').style.display='';$('fsBtn').onclick=()=>{if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else goFs()};
   const first=()=>{if(cfg.fs)goFs()};document.addEventListener('pointerdown',first,{capture:true});document.addEventListener('touchend',first,{capture:true});}
 
