@@ -1,8 +1,8 @@
 name: Firmware prüfen
 
-# Baut die Firmware mit dem aktuellen ESP32-Core (4.x) und dem älteren 3.3.x,
-# damit Fehler auffallen, bevor du sie in der Arduino-IDE hochlädst.
-# Es wird KEINE .bin veröffentlicht – deine PIN gehört nur in deine eigene Kopie.
+# Baut die Firmware mit dem aktuellen ESP32-Core (4.x) und dem älteren 3.3.x.
+# Danach wird eine fertige Firmware OHNE PIN nach fw/ gelegt – die App lädt sie
+# von dort für das Update per Bluetooth. Die PIN bleibt im ESP32 gespeichert.
 
 on:
   workflow_dispatch:
@@ -11,6 +11,9 @@ on:
     paths:
       - 'firmware/**'
       - '.github/workflows/firmware.yml'
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -21,26 +24,58 @@ jobs:
         core: ['4.0.0', '3.3.13']
     steps:
       - uses: actions/checkout@v4
-
       - uses: arduino/setup-arduino-cli@v2
-
       - name: ESP32-Core ${{ matrix.core }} installieren
         run: |
           arduino-cli config init
           arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index
           arduino-cli core install esp32:esp32@${{ matrix.core }}
-
       - name: Kompilieren (mit Test-PIN)
         run: |
           mkdir -p NOVA_Firmware && cp firmware/NOVA_Firmware.ino NOVA_Firmware/
           arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs \
             --build-property "compiler.cpp.extra_flags=-DNOVA_PIN=482915" \
             --warnings default NOVA_Firmware
-
-      - name: Ohne PIN muss es abbrechen
+      - name: Zu leichte PIN muss abbrechen
         run: |
-          if arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs NOVA_Firmware 2>err.txt; then
-            echo "Fehler: Firmware ließ sich ohne PIN bauen"; exit 1
+          if arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs \
+               --build-property "compiler.cpp.extra_flags=-DNOVA_PIN=123456" NOVA_Firmware 2>err.txt; then
+            echo "Fehler: PIN 123456 wurde akzeptiert"; exit 1
           fi
-          grep -q "NOVA_PIN" err.txt && echo "OK – ohne PIN kommt die richtige Meldung"
+          grep -q "leicht" err.txt && echo "OK"
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: ESP32-Core installieren
+        run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install esp32:esp32@4.0.0
+      - name: Firmware ohne PIN bauen
+        run: |
+          mkdir -p NOVA_Firmware && cp firmware/NOVA_Firmware.ino NOVA_Firmware/
+          arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs --output-dir out NOVA_Firmware
+          ls -la out
+      - name: Nach fw/ legen
+        run: |
+          mkdir -p fw
+          cp out/NOVA_Firmware.ino.bin fw/nova.bin
+          V=$(grep -oP '#define FW_VERSION "\K[^"]+' firmware/NOVA_Firmware.ino)
+          S=$(stat -c%s fw/nova.bin)
+          H=$(sha256sum fw/nova.bin | cut -d' ' -f1)
+          printf '{"version":"%s","size":%s,"sha256":"%s","date":"%s"}\n' "$V" "$S" "$H" "$(date -u +%Y-%m-%dT%H:%MZ)" > fw/version.json
+          cat fw/version.json
+      - name: Hochladen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fw/
+          git diff --cached --quiet && exit 0
+          git commit -m "Firmware $(grep -oP '"version":"\K[^"]+' fw/version.json) für das App-Update"
+          git pull --rebase && git push
