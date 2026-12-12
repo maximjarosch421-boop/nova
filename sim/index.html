@@ -282,31 +282,33 @@ class Mqtt{constructor(url){this.url=url;this.subs={};this.ok=false;this.buf=new
     else if(type===3){const tl=(body[0]<<8)|body[1],topic=new TextDecoder().decode(body.subarray(2,2+tl)),q=(u[0]>>1)&3,off=2+tl+(q?2:0);const cb=this.subs[topic];if(cb)cb(new TextDecoder().decode(body.subarray(off)))}}}
   sub(t,cb){this.subs[t]=cb;this.ws.send(this.pkt(0x82,[0,1,...this.str(t),0]))}
   pub(t,m){if(!this.ok)return;const p=new TextEncoder().encode(m);this.ws.send(this.pkt(0x30,[...this.str(t),...p]))}}
-let mq=null,code='';
+let mqs=[],code='';
 function setStatus(t,on){$('stT').textContent=t;$('st').classList.toggle('on',!!on)}
+function onMsg(m,topic,txt){let j;try{j=JSON.parse(txt)}catch(e){return}
+  if(j.bye){linked=false;setStatus('Handy getrennt – warte …');$('who').textContent='Vorschau';return}
+  if(j.hi)m.pub(topic+'/ack','1');
+  if(!linked){linked=true;m.pub(topic+'/ack','1');setStatus('Handy verbunden',true)}
+  lastMsg=performance.now();
+  if(Array.isArray(j.L))live.L=j.L.map(v=>Math.max(0,Math.min(1,(+v||0)/100)));
+  if(typeof j.br==='number')live.br=Math.max(0,Math.min(100,j.br));
+  if(typeof j.n==='string')$('mode').textContent=j.n||'–';
+  if('b' in j)$('bat').textContent=j.b==null?'–':j.b+' %';
+  if('sp' in j)$('spd').textContent=(j.sp||0)+' km/h';
+  if(typeof j.name==='string')$('who').textContent=j.name?'Live · '+j.name.slice(0,20):'Live';
+  if(j.al)$('mode').textContent='Alarm!'}
 async function connectBroker(){
-  for(let bi=0;bi<BROKERS.length;bi++){
-    const c=(bi===0?1+Math.floor(Math.random()*4):5+Math.floor(Math.random()*5))+String(Math.floor(Math.random()*100000)).padStart(5,'0');
-    const m=new Mqtt(BROKERS[bi]);
-    try{await m.connect('nova-sim-'+Math.random().toString(36).slice(2,10));mq=m;code=c;break}catch(e){}
-  }
-  if(!mq){setStatus('Kein Server erreichbar – nur Vorschau. Neu laden zum nochmal Versuchen.');$('code').textContent='------';return}
+  code=String(1+Math.floor(Math.random()*9))+String(Math.floor(Math.random()*100000)).padStart(5,'0');
+  const topic='nova-sim/'+code;
+  // auf beiden Servern gleichzeitig lauschen – die App findet uns über jeden
+  await Promise.all(BROKERS.map(async url=>{const m=new Mqtt(url);
+    try{await m.connect('nova-sim-'+Math.random().toString(36).slice(2,10))}catch(e){return}
+    m.sub(topic,txt=>onMsg(m,topic,txt));
+    m.onclose=()=>{mqs=mqs.filter(x=>x!==m);if(!mqs.length){setStatus('Verbindung zum Server weg – Seite neu laden');linked=false}};
+    mqs.push(m)}));
+  if(!mqs.length){setStatus('Kein Server erreichbar – nur Vorschau. Neu laden zum nochmal Versuchen.');$('code').textContent='------';return}
   $('code').textContent=code.slice(0,3)+' '+code.slice(3);
   try{const q=qrcode(0,'M');q.addData(APP+'?sim='+code);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){$('qr').style.display='none'}
-  setStatus('Bereit – Code in der App eintippen');
-  const topic='nova-sim/'+code;
-  mq.sub(topic,txt=>{let j;try{j=JSON.parse(txt)}catch(e){return}
-    if(j.bye){linked=false;setStatus('Handy getrennt – warte …');$('who').textContent='Vorschau';return}
-    if(!linked||j.hi){linked=true;mq.pub(topic+'/ack','1');setStatus('Handy verbunden',true)}
-    lastMsg=performance.now();
-    if(Array.isArray(j.L))live.L=j.L.map(v=>Math.max(0,Math.min(1,(+v||0)/100)));
-    if(typeof j.br==='number')live.br=Math.max(0,Math.min(100,j.br));
-    if(typeof j.n==='string')$('mode').textContent=j.n||'–';
-    if('b' in j)$('bat').textContent=j.b==null?'–':j.b+' %';
-    if('sp' in j)$('spd').textContent=(j.sp||0)+' km/h';
-    if(typeof j.name==='string')$('who').textContent=j.name?'Live · '+j.name.slice(0,20):'Live';
-    if(j.al)$('mode').textContent='Alarm!'});
-  mq.onclose=()=>{setStatus('Verbindung zum Server weg – neu laden');linked=false};
+  setStatus('Bereit – Code in der App eintippen ('+mqs.length+'/2 Server)');
 }
 connectBroker();
 

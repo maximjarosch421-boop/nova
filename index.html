@@ -2556,16 +2556,31 @@ class Mqtt{
   close(){try{this.ws.send(new Uint8Array([0xE0,0]));this.ws.close()}catch(e){}}}
 
 let sim=null;    // {code,mq,topic,acked,lastT,lastMeta}
+const simSay=t=>{const e=$('simSt');if(e)e.textContent=t};
+async function simTry(url,code){
+  const mq=new Mqtt(url);
+  try{await mq.connect('nova-app-'+Math.random().toString(36).slice(2,10))}catch(e){return{err:'Server nicht erreichbar'}}
+  const topic='nova-sim/'+code;
+  const ok=await new Promise(res=>{const to=setTimeout(()=>res(false),5000);
+    mq.sub(topic+'/ack',()=>{clearTimeout(to);res(true)});
+    setTimeout(()=>mq.pub(topic,JSON.stringify({hi:1,name:cfg.name||''})),300)});
+  if(!ok){mq.close();return{err:'keine Antwort'}}
+  return{mq,topic}}
 async function simConnect(code){
-  code=String(code||'').replace(/\D/g,'');if(code.length!==6){toast('Der Code hat 6 Ziffern.');return false}
+  const m=String(code||'').match(/sim=(\d{6})/);code=m?m[1]:String(code||'').replace(/\D/g,'');
+  if(code.length!==6){simSay('Der Code hat 6 Ziffern.');toast('Der Code hat 6 Ziffern.');return false}
   simDisconnect(true);
-  const mq=new Mqtt(brokerFor(code));
-  try{await mq.connect('nova-app-'+Math.random().toString(36).slice(2,10))}catch(e){toast('Simulator: '+e.message);return false}
-  sim={code,mq,topic:'nova-sim/'+code,acked:false,lastT:0,lastMeta:0};
-  mq.sub(sim.topic+'/ack',()=>{if(sim&&!sim.acked){sim.acked=true;toast('Simulator verbunden');vib([10,40,10]);simRender()}});
-  mq.onclose=()=>{if(sim&&sim.mq===mq){sim=null;toast('Simulator getrennt');simRender()}};
-  mq.pub(sim.topic,JSON.stringify({hi:1,name:cfg.name||''}));
-  store.set('simCode',code);simRender();return true}
+  const first=brokerFor(code),order=[first,...BROKERS.filter(b=>b!==first)];let errs=[];
+  for(let i=0;i<order.length;i++){
+    simSay(i?'Versuche zweiten Server …':'Verbinde …');
+    const r=await simTry(order[i],code);
+    if(r.mq){
+      sim={code,mq:r.mq,topic:r.topic,acked:true,lastT:0,lastMeta:0};
+      r.mq.onclose=()=>{if(sim&&sim.mq===r.mq){sim=null;toast('Simulator getrennt');simRender()}};
+      store.set('simCode',code);toast('Simulator verbunden');vib([10,40,10]);simRender();return true}
+    errs.push(r.err)}
+  const msg=errs.every(e=>e==='Server nicht erreichbar')?'Kein Internet zum Server. WLAN/Mobile Daten prüfen.':'Kein Simulator mit Code '+code+' gefunden. Ist die Seite am PC offen und der Code aktuell?';
+  simSay(msg);toast(msg);return false}
 function simDisconnect(quiet){if(!sim)return;const s=sim;sim=null;try{s.mq.pub(s.topic,JSON.stringify({bye:1}));s.mq.close()}catch(e){}if(!quiet)toast('Simulator getrennt');simRender()}
 function simTick(now){
   if(!sim||!sim.mq.ok||now-sim.lastT<50)return;sim.lastT=now;
@@ -2575,22 +2590,23 @@ function simTick(now){
 setInterval(()=>{if(sim&&document.hidden)simTick(performance.now())},250);   // Ersatz, wenn keine Frames gezeichnet werden
 function simRender(){
   const on=!!sim;$('openSim').classList.toggle('hidden',!(demo||on));
-  $('simBigT').textContent=on?(sim.acked?'Simulator verbunden':'Warte auf Simulator …'):'3D-Simulator verbinden';
+  $('simBigT').textContent=on?'Simulator verbunden':'3D-Simulator verbinden';
   $('simBigS').textContent=on?'Code '+sim.code+' · antippen zum Trennen':'Deinen Roller in Echtzeit am PC sehen';
-  const st=$('simSt');if(st)st.textContent=on?(sim.acked?'Verbunden mit Code '+sim.code:'Verbinde … (Code '+sim.code+')'):'Nicht verbunden'}
+  const st=$('simSt');if(st&&on)st.textContent='Verbunden mit Code '+sim.code}
 function openSimSheet(){
-  if(sim){if(confirm('Simulator trennen?'))simDisconnect();return}
+  if(sim){simDisconnect();return}
   const b=sheet('shSim','3D-Simulator');
   b.innerHTML='<p class="mut">Öffne am PC (oder Tablet) diese Seite. Dort steht ein 6-stelliger Code – den hier eintippen. Danach siehst du alles, was die App mit den Lichtern macht, in Echtzeit in 3D.</p>'+
     '<div class="card" style="margin-top:12px"><div class="rec2"><span>Seite</span><b style="font-size:13px">maximjarosch421-boop.github.io/nova/sim</b></div></div>'+
     '<div class="btnrow"><button class="btn" id="simCopy"><svg class="ic"><use href="#i-copy"/></svg>Link kopieren</button></div>'+
-    '<input class="num2" id="simCode" inputmode="numeric" maxlength="6" placeholder="Code (6 Ziffern)" style="margin-top:10px;text-align:center;letter-spacing:.3em">'+
+    '<input class="num2" id="simCode" inputmode="numeric" autocomplete="off" autocorrect="off" placeholder="Code (6 Ziffern)" style="margin-top:10px;text-align:center;letter-spacing:.3em">'+
     '<div class="btnrow"><button class="btn b" id="simGo" style="height:52px"><svg class="ic"><use href="#i-plug-connected"/></svg>Verbinden</button></div>'+
     '<div class="center mut small" id="simSt" style="margin-top:8px"></div>'+
     '<p class="hint2">Tipp: Am PC den QR-Code mit der iPhone-Kamera scannen – dann startet die NOVA-Demo im Browser und verbindet sich von selbst. Die Verbindung läuft über einen öffentlichen Server; übertragen werden nur Licht-Werte, keine persönlichen Daten.</p>';
   $('simCode').value=store.get('simCode','')||'';
   $('simCopy').onclick=async()=>{try{await navigator.clipboard.writeText(SIM_URL);toast('Link kopiert')}catch(e){prompt('Link:',SIM_URL)}};
-  $('simGo').onclick=async()=>{$('simGo').disabled=true;$('simSt').textContent='Verbinde …';if(await simConnect($('simCode').value))closeSheet('shSim');$('simGo').disabled=false};
+  $('simGo').onclick=async()=>{const b=$('simGo');if(b.disabled)return;b.disabled=true;$('simCode').blur();try{if(await simConnect($('simCode').value))closeSheet('shSim')}finally{b.disabled=false}};
+  $('simCode').onkeydown=e=>{if(e.key==='Enter')$('simGo').click()};
   simRender()}
 $('tSim').onclick=openSimSheet;$('openSim').onclick=openSimSheet;
 $('tIsland').onclick=async()=>{
