@@ -61,15 +61,24 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
         ucc.add(bridge, name: "nova")
     }
 
-    /// Kurzbefehl-Link wie nova://licht?m=3 – Modus nach dem Verbinden einschalten
-    private var pendingMode: Int?
+    /// Kurzbefehl-Links: nova://licht?m=3 (Modus) und nova://strasse?an=1 / ?an=0 / ohne an = umschalten (Straßen-Sperre)
+    private var pendingJS: String?
     func open(shortcut url: URL) {
         guard url.scheme == "nova" else { return }
-        let m = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "m" }?.value.flatMap(Int.init)
-        guard let m, (0...15).contains(m) else { return }
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        let q: (String) -> String? = { k in items.first(where: { $0.name == k })?.value }
+        var js: String?
+        if url.host == "strasse" || url.host == "street" {
+            let v = q("an").flatMap(Int.init) ?? 2
+            guard (0...2).contains(v) else { return }
+            js = "window.novaStreet&&window.novaStreet(\(v))"
+        } else if let m = q("m").flatMap(Int.init), (0...15).contains(m) {
+            js = "window.novaShortcut&&window.novaShortcut(\(m))"
+        }
+        guard let js else { return }
         if web?.url != nil, !web.isLoading {
-            web.evaluateJavaScript("window.novaShortcut&&window.novaShortcut(\(m))", completionHandler: nil)
-        } else { pendingMode = m }
+            web.evaluateJavaScript(js, completionHandler: nil)
+        } else { pendingJS = js }
     }
     // Uhrzeit/Akku oben und Home-Balken unten freihalten: Abstände an die Seite geben,
     // weil env(safe-area-inset-*) in der App-Hülle 0 liefern kann.
@@ -88,9 +97,10 @@ final class WebViewController: UIViewController, WKNavigationDelegate, WKUIDeleg
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         pushInsets(force: true)
         webView.scrollView.pinchGestureRecognizer?.isEnabled = false   // kein Zoomen
-        if let m = pendingMode {
-            pendingMode = nil
-            webView.evaluateJavaScript("window.novaShortcut&&window.novaShortcut(\(m))", completionHandler: nil)
+        if let js = pendingJS {
+            pendingJS = nil
+            // kurz warten, bis die Seite ihre Funktionen angelegt hat
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { webView.evaluateJavaScript(js, completionHandler: nil) }
         }
     }
 

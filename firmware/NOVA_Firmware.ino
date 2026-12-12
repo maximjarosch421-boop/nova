@@ -72,7 +72,7 @@ static_assert(NOVA_PIN != 123456 && NOVA_PIN != 111111 && NOVA_PIN != 654321, "D
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 
-#define FW_VERSION "3.2"
+#define FW_VERSION "3.3"
 
 // ================== EINSTELLUNGEN ==================
 const char* BLE_NAME = "JoyorS5-Licht";
@@ -116,6 +116,7 @@ uint8_t chMap[4] = {0, 1, 2, 3};   // logisches Licht -> Ausgang
 float vCal = 1.0f;
 uint32_t pinNow = 0;
 bool liveEn = false, diagEn = false;
+bool streetLock = false;   // Straßen-Sperre: nur Blinker, Warnblinker und Bremslicht – bleibt auch ohne App bestehen
 
 // Laufzeit
 volatile bool connected = false;
@@ -201,7 +202,7 @@ void saveSettings() {
   prefs.putBool("wel", welcomeEn); prefs.putBool("bye", goodbyeEn);
   prefs.putInt("welS", welStyle); prefs.putInt("byeS", byeStyle);
   prefs.putBool("crash", crashEn); prefs.putInt("heat", heatLim); prefs.putInt("sleep", sleepMin);
-  prefs.putBool("acc", accelFx); prefs.putInt("boot", bootMode);
+  prefs.putBool("acc", accelFx); prefs.putInt("boot", bootMode); prefs.putBool("street", streetLock);
   prefs.putBytes("map", chMap, 4); prefs.putFloat("vcal", vCal);
   prefs.end();
 }
@@ -227,6 +228,7 @@ void loadAll() {
   crashEn = prefs.getBool("crash", crashEn); heatLim = prefs.getInt("heat", heatLim);
   sleepMin = prefs.getInt("sleep", sleepMin); armed = prefs.getBool("armSlp", false);
   accelFx = prefs.getBool("acc", false); bootMode = prefs.getInt("boot", -1);
+  streetLock = prefs.getBool("street", false);
   uint8_t m[4]; if (prefs.getBytes("map", m, 4) == 4 && validMap(m)) memcpy(chMap, m, 4);
   vCal = prefs.getFloat("vcal", 1.0f);
   pinNow = prefs.getUInt("pin", 0);
@@ -246,6 +248,7 @@ void loadAll() {
 }
 
 void setMode(Mode m) {
+  if (streetLock && m > M_HAZARD) m = M_OFF;    // Straßen-Sperre: alles außer Blinkern bleibt aus
   mode = m; modeSince = millis();
   yawAngle = 0; turned = false;
   if (m != M_DIRECT) rawTest = false;
@@ -266,7 +269,7 @@ String stateJson() {
          ",\"armed\":" + b(armed) + ",\"alarm\":" + b(millis() < alarmUntil) +
          ",\"welcome\":" + b(welcomeEn) + ",\"goodbye\":" + b(goodbyeEn) +
          ",\"wel\":" + String(welStyle) + ",\"bye\":" + String(byeStyle) +
-         ",\"braking\":" + b(braking) + ",\"acc\":" + b(accelFx) +
+         ",\"braking\":" + b(braking) + ",\"acc\":" + b(accelFx) + ",\"street\":" + b(streetLock) +
          ",\"crashEn\":" + b(crashEn) + ",\"crash\":" + b(crash) + ",\"heatLim\":" + String(heatLim) +
          ",\"hot\":" + b(hot) + ",\"sleepMin\":" + String(sleepMin) + ",\"live\":" + b(liveEn) +
          ",\"lean\":" + String(lean, 1) + ",\"gF\":" + String(gFwd, 2) + ",\"gL\":" + String(gLat, 2) + ",\"rough\":" + String(rough, 2) +
@@ -479,9 +482,13 @@ void handleCmd(const char* raw) {
     case 'H': heatLim = constrain(n, 0, 90); saveSettings(); break;
     case 'S': sleepMin = constrain(n, 0, 120); saveSettings(); lastMotion = millis(); break;
     case 'M': liveEn = n == 1; break;
+    case 'E': streetLock = n == 1; saveSettings(); welcomeStart = goodbyeStart = 0;
+      if (streetLock && mode > M_HAZARD) setMode(M_OFF);
+      logEv(streetLock ? "Strassen-Sperre an" : "Strassen-Sperre aus"); stateDirty = true; break;
     case 'I': diagEn = n == 1; break;
     case 'T': timerUntil = n > 0 ? millis() + (unsigned long)constrain(n, 1, 86400) * 1000UL : 0; break;
     case 'L': case 'J':
+      if (streetLock) return;                   // Straßen-Sperre: keine Shows/Musik/Direktwerte
       if (rest.length() >= 4) {
         for (int i = 0; i < 4; i++) direct[i] = (uint8_t)lv9(rest[i]);
         directT = millis();
@@ -880,7 +887,9 @@ void updateLights() {
     if (!lb) lv[2] = 100;
     if (!rb) lv[3] = 100;
   }
+  if (streetLock) welcomeStart = 0;
   if (welcomeStart) { int w[4]; if (welcomeLevels(now - welcomeStart, w)) memcpy(lv, w, sizeof(lv)); else welcomeStart = 0; }
+  if (goodbyeStart && streetLock) { goodbyeStart = 0; setMode(M_OFF); }
   if (goodbyeStart) { int g[4]; if (goodbyeLevels(now - goodbyeStart, g)) memcpy(lv, g, sizeof(lv)); else { goodbyeStart = 0; setMode(M_OFF); } }
   if (now < alarmUntil) { int o = (now % 300) < 150 ? 100 : 0; lv[0] = lv[1] = lv[2] = lv[3] = o; }
 

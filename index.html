@@ -233,7 +233,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 #cockpit.open{transform:none}
 .ckhead{display:flex;align-items:center;gap:12px;margin:2px 0 6px}
 .ckhead b{font:600 18px var(--disp)}
-.ckhead .pill{margin-left:auto}.ckhead #ckAuto+.pill{margin-left:0}
+.ckhead .pill{margin-left:auto}
+body.locked #lockCard{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+body.locked [data-m]:not([data-m="0"]):not([data-m="1"]):not([data-m="2"]):not([data-m="3"]),body.locked #v-fx .card:not(#favCard){opacity:.35}.ckhead #ckAuto+.pill{margin-left:0}
 #ckMode{width:100%;align-self:stretch;text-align:center;font:600 15px var(--disp);color:var(--mut);margin:-4px 0 8px;letter-spacing:.02em}
 #ckMode.blink{color:#ff8a1f;animation:ckb .76s steps(1) infinite}@keyframes ckb{50%{opacity:.35}}
 .speedo{position:relative;width:min(86%,330px);margin:0 auto}
@@ -602,6 +604,10 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
     <div class="mrow"><span class="mtag" id="mnT">Aus</span><span class="mtag brk" id="brk">Bremse</span><span class="mtag st" id="stChip">Straße</span><span class="mtag st" id="tmTag"></span></div>
   </div>
 
+  <div class="card scard" id="lockCard" style="margin-bottom:10px">
+    <div class="srow"><div class="ico"><svg class="ic"><use href="#i-shield-lock"/></svg></div><div class="stx"><b>Straßen-Sperre</b><small id="lockSub">Nur Blinker, Warnblinker und Bremslicht. Bleibt im Roller gespeichert – auch wenn die App zu ist.</small></div><div class="srt"><input type="checkbox" class="sw" id="sLock"></div></div>
+    <button class="act" id="lockHow" style="margin:2px 0 4px 52px">Ohne App auslösen (Zurücktippen)</button>
+  </div>
   <button class="bigbtn hidden" id="openSim" style="background:var(--blue);color:#fff"><svg class="ic"><use href="#i-device-desktop"/></svg><div><b id="simBigT">3D-Simulator verbinden</b><small style="color:rgba(255,255,255,.8)" id="simBigS">Deinen Roller in Echtzeit am PC sehen</small></div><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
   <div class="card hidden" id="simDrive" style="margin-bottom:10px">
     <div class="rec2"><span>Tempo im Simulator</span><b id="simKmhV">0 km/h</b></div>
@@ -1047,7 +1053,7 @@ mountScene($('heroScene'),'h');mountScene($('gateScene'),'g');
 const glow=[...$('heroScene').querySelectorAll('.lt')],lamps=[...$('heroScene').querySelectorAll('.lamp')];
 
 let dev=null,cmd=null,otaC=null,staC=null,queue=Promise.resolve(),demo=false;
-let S={crashEn:true,crash:false,heatLim:65,hot:false,sleepMin:10,live:false,lean:0,gF:0,gL:0,mode:0,bright:100,tempo:380,auto:true,v:0,fw:'',mpu:false,cal:false,calStep:0,
+let S={street:false,crashEn:true,crash:false,heatLim:65,hot:false,sleepMin:10,live:false,lean:0,gF:0,gL:0,mode:0,bright:100,tempo:380,auto:true,v:0,fw:'',mpu:false,cal:false,calStep:0,
        brakeEn:true,turnEn:true,armed:false,alarm:false,welcome:true,goodbye:true,braking:false,ota:'',otaP:0,temp:null,sec:null,
        fade:80,acc:false,wel:0,bye:0,rough:0,timer:0,map:'0123',vcal:1,boot:-1,slot:-1,slots:[],file:0,fileP:0,dg:null};
 let since=performance.now();
@@ -1412,7 +1418,7 @@ function onPos(p){
     if(v===null&&dt>0)v=d/dt*3.6;
     if(v!==null&&v>80)v=null;                     // GPS-Sprung, kein echter Wert
     if(v!==null&&v>3){if(!trip)trip=newTrip();trip.dist+=d;trip.moving+=dt;trip.top=Math.max(trip.top,v);stillSince=0;
-      if(trip.pts.length<20000)trip.pts.push({t:now,la:+pt.lat.toFixed(6),lo:+pt.lon.toFixed(6),v:Math.round(v*10)/10,r:+(S.rough||0).toFixed(2),l:Math.round(S.lean||0),b:S.v>1?+S.v.toFixed(1):null});
+      if(trip.pts.length<20000)trip.pts.push({t:now,la:+pt.lat.toFixed(6),lo:+pt.lon.toFixed(6),v:Math.round(v*10)/10,r:+(S.rough||0).toFixed(2),l:Math.round(S.lean||0),b:S.v>1?+S.v.toFixed(1):null,a:c.altitude!=null&&Number.isFinite(c.altitude)?Math.round(c.altitude*10)/10:null});
       trip.leanMax=Math.max(trip.leanMax,Math.abs(S.lean||0));if(S.v>1&&(!trip.minV||S.v<trip.minV))trip.minV=S.v}
     else if(trip){if(!stillSince)stillSince=now;if(now-stillSince>180000)endTrip()}}
   if(typeof rideGps==='function')rideGps(p,v);
@@ -2135,24 +2141,56 @@ async function openTrip(t){
   const b=sheet('shTrip',dstr(t.start)+' · '+tstr(t.start));
   b.innerHTML='<div class="kv" style="margin-bottom:12px"><div><small>Strecke</small><b>'+num(t.km,2)+' km</b></div><div><small>Fahrzeit</small><b>'+fmtDur(t.min)+'</b></div><div><small>Ø / Top</small><b>'+Math.round(t.avg)+' / '+Math.round(t.top)+' km/h</b></div>'+
     '<div><small>Akku</small><b>'+(Number.isFinite(t.bat)?t.bat+' %':'–')+'</b></div><div><small>Spannung</small><b>'+(t.v0?num(t.v0,1)+' → '+num(t.v1,1)+' V':'–')+'</b></div><div><small>Schräglage</small><b>'+(t.lean?t.lean+'°':'–')+'</b></div></div>'+
-    '<div class="seg" id="trSeg"><button class="on" data-c="v">Tempo</button><button data-c="r">Straße</button><button data-c="l">Schräglage</button></div>'+
+    '<div class="card hidden" id="trHill"></div>'+
+    '<div class="seg" id="trSeg"><button class="on" data-c="v">Tempo</button><button data-c="g">Gefälle</button><button data-c="r">Straße</button><button data-c="l">Schräglage</button></div>'+
     '<div class="mapc" id="trMap"></div><div class="legend2"><span id="trL0">langsam</span><i></i><span id="trL1">schnell</span></div>'+
     '<div class="card" style="margin-top:10px"><div class="chead"><b>Tempo</b></div><svg class="chart" id="trSp" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>'+
+    '<div class="card hidden" id="trAltC"><div class="chead"><b>Höhenprofil</b><span class="mut small" id="trAltS"></span></div><svg class="chart" id="trAlt" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>'+
     '<div class="card"><div class="chead"><b>Akku-Spannung</b></div><svg class="chart" id="trV" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>'+
     '<div class="btnrow"><button class="btn" id="trGpx"><svg class="ic"><use href="#i-file-export"/></svg>GPX</button><button class="btn" id="trCsv"><svg class="ic"><use href="#i-file-export"/></svg>CSV</button><button class="btn" id="trDel"><svg class="ic"><use href="#i-trash"/></svg>Löschen</button></div>';
   let pts=[];try{pts=(t.trk&&await IDB.get('tracks',t.id))||[]}catch(e){}
-  const draw=c=>{const lab={v:['langsam','schnell'],r:['glatt','holprig'],l:['gerade','schräg']}[c];$('trL0').textContent=lab[0];$('trL1').textContent=lab[1];
+  const hill=gradeTrack(pts);
+  const draw=c=>{const lab={v:['langsam','schnell'],g:['eben/bergauf','steil bergab'],r:['glatt','holprig'],l:['gerade','schräg']}[c];$('trL0').textContent=lab[0];$('trL1').textContent=lab[1];
     const mx=c==='v'?Math.max(10,...pts.map(p=>p.v)):1;
-    mapView($('trMap'),[pts.map(p=>({la:p.la,lo:p.lo,c:c==='v'?p.v/mx:c==='r'?(p.r-0.02)/0.25:Math.abs(p.l||0)/35}))])};
+    mapView($('trMap'),[pts.map((p,i)=>({la:p.la,lo:p.lo,c:c==='v'?p.v/mx:c==='g'?(hill.g[i]==null?0:Math.max(0,-hill.g[i])/10):c==='r'?(p.r-0.02)/0.25:Math.abs(p.l||0)/35}))])};
   draw('v');
   $('trSeg').querySelectorAll('button').forEach(x=>x.onclick=()=>{$('trSeg').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));draw(x.dataset.c)});
   const t0=pts.length?pts[0].t:0,mm=x=>Math.round((x-t0)/60000)+' min';
   lineChart($('trSp'),[{pts:pts.map(p=>[p.t,p.v]),color:'#4c8dff',fill:true}],{y0:0,fx:mm});
+  renderHill(hill,pts);
+  if(hill.ok){$('trAltC').classList.remove('hidden');$('trAltS').textContent=Math.round(hill.up)+' m hoch · '+Math.round(hill.down)+' m runter';
+    lineChart($('trAlt'),[{pts:pts.map((p,i)=>[p.t,hill.alt[i]]).filter(x=>x[1]!=null),color:'#ffffff',fill:true}],{fx:mm,fy:y=>Math.round(y)+' m'})}
   lineChart($('trV'),[{pts:pts.filter(p=>p.b).map(p=>[p.t,p.b]),color:'#ffffff'}],{fx:mm,fy:y=>num(y,1)});
-  $('trGpx').onclick=()=>pts.length?shareFile('NOVA_Fahrt_'+fileStamp(t.start)+'.gpx','application/gpx+xml',toGpx(pts.map(p=>({t:p.t,la:p.la,lo:p.lo,sp:p.v,lean:p.l,v:p.b})),'NOVA Fahrt')):toast('Keine GPS-Punkte.');
-  $('trCsv').onclick=()=>pts.length?shareFile('NOVA_Fahrt_'+fileStamp(t.start)+'.csv','text/csv',toCsv(pts.map(p=>({t:(p.t-t0)/1000,wall:p.t,la:p.la,lo:p.lo,sp:p.v,lean:p.l,r:p.r,v:p.b})))):toast('Keine GPS-Punkte.');
+  $('trGpx').onclick=()=>pts.length?shareFile('NOVA_Fahrt_'+fileStamp(t.start)+'.gpx','application/gpx+xml',toGpx(pts.map(p=>({t:p.t,la:p.la,lo:p.lo,alt:p.a,sp:p.v,lean:p.l,v:p.b})),'NOVA Fahrt')):toast('Keine GPS-Punkte.');
+  $('trCsv').onclick=()=>pts.length?shareFile('NOVA_Fahrt_'+fileStamp(t.start)+'.csv','text/csv',toCsv(pts.map(p=>({t:(p.t-t0)/1000,wall:p.t,la:p.la,lo:p.lo,alt:p.a,sp:p.v,lean:p.l,r:p.r,v:p.b})))):toast('Keine GPS-Punkte.');
   $('trDel').onclick=()=>{if(!confirm('Diese Fahrt löschen?'))return;trips=trips.filter(x=>x!==t);store.set('trips',trips);IDB.del('tracks',t.id).catch(()=>{});closeSheet('shTrip');renderTrips();renderStats()};
 }
+/* ---------- Bergab-Nachweis: Gefälle aus der GPS-Höhe ---------- */
+// Höhe glätten, dann Steigung über ±50 m Strecke rechnen (GPS-Höhe schwankt sonst zu stark)
+function gradeTrack(pts){const n=pts.length,out={ok:false,g:new Array(n).fill(null),alt:new Array(n).fill(null),up:0,down:0};
+  const has=pts.filter(p=>p.a!=null).length;if(n<5||has<n*0.6)return out;
+  const d=[0];for(let i=1;i<n;i++)d[i]=d[i-1]+hav({lat:pts[i-1].la,lon:pts[i-1].lo},{lat:pts[i].la,lon:pts[i].lo});
+  for(let i=0;i<n;i++){let s=0,c=0;for(let k=i;k>=0&&d[i]-d[k]<=15;k--)if(pts[k].a!=null){s+=pts[k].a;c++}for(let k=i+1;k<n&&d[k]-d[i]<=15;k++)if(pts[k].a!=null){s+=pts[k].a;c++}out.alt[i]=c?s/c:null}
+  let a=0,bq=0;
+  for(let i=0;i<n;i++){while(a<i&&d[i]-d[a]>50)a++;while(bq<n-1&&d[bq]-d[i]<50)bq++;
+    const L=d[bq]-d[a];if(L>=40&&out.alt[a]!=null&&out.alt[bq]!=null)out.g[i]=(out.alt[bq]-out.alt[a])/L*100}
+  let ref=null;for(let i=0;i<n;i++){const x=out.alt[i];if(x==null)continue;if(ref==null){ref=x;continue}   // erst ab 2 m Unterschied zählen (Rauschen)
+    if(x-ref>=2){out.up+=x-ref;ref=x}else if(ref-x>=2){out.down+=ref-x;ref=x}}
+  out.d=d;out.ok=true;return out}
+function renderHill(h,pts){const el=$('trHill');if(!el)return;
+  const fast=[];for(let i=1;i<pts.length;i++)if(pts[i].v>20)fast.push(i);
+  if(!fast.length){el.classList.add('hidden');return}
+  el.classList.remove('hidden');
+  if(!h.ok){el.innerHTML='<div class="chead"><b>Über 20 km/h</b></div><p class="mut small">'+fast.length+' Messpunkte schneller als 20 km/h. Für diese Fahrt gibt es keine Höhendaten (erst Fahrten ab jetzt haben welche).</p>';return}
+  let all=0,down=0,gs=0,gn=0;
+  for(const i of fast){const seg=h.d[i]-h.d[i-1];all+=seg;const g=h.g[i];if(g!=null&&g<=-2){down+=seg;gs+=g;gn++}}
+  const share=all?Math.round(down/all*100):0,avg=gn?gs/gn:0;
+  // die schnellsten Momente mit Gefälle
+  const top=fast.slice().sort((x,y)=>pts[y].v-pts[x].v).filter((x,k,arr)=>arr.findIndex(z=>Math.abs(pts[z].t-pts[x].t)<20000)===k).slice(0,5);
+  el.innerHTML='<div class="chead"><b>Über 20 km/h – bergab?</b></div>'+
+    '<div class="kv"><div><small>Strecke über 20</small><b>'+(all<1000?Math.round(all)+' m':num(all/1000,2)+' km')+'</b></div><div><small>davon bergab</small><b>'+share+' %</b></div><div><small>Ø Gefälle dort</small><b>'+(gn?num(avg,1).replace('-','−')+' %':'–')+'</b></div></div>'+
+    '<div style="margin-top:8px">'+top.map(i=>{const g=h.g[i];return '<div class="trip"><b>'+new Date(pts[i].t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'</b><span>'+Math.round(pts[i].v)+' km/h · '+(g==null?'Gefälle ?':g<=-2?num(-g,1)+' % bergab':g>=2?num(g,1)+' % bergauf':'eben')+'</span></div>'}).join('')+'</div>'+
+    '<p class="hint2">Gefälle aus der GPS-Höhe vom iPhone, über je 100 m gemittelt – auf ein paar Prozent genau. Nur echte Messwerte, nichts wird verändert.</p>'}
 async function openRoad(){
   const b=sheet('shRoad','Straßenqualität');
   b.innerHTML='<p class="mut small" style="margin-bottom:10px">Alle Fahrten mit GPS. Hell = holprig (Schlaglöcher, Kopfsteinpflaster), dunkelblau = glatt. Braucht Firmware 3.2 und den Bewegungssensor.</p><div class="mapc" id="rdMap" style="height:62vh"></div><div class="legend2"><span>glatt</span><i></i><span>holprig</span></div>';
@@ -2692,6 +2730,41 @@ function blinkDemo(v){if(!(S.mode===1||S.mode===2)||!cfg.autoCancel||v<6){demoTu
   const s=(Date.now()-demoTurn.t)/1000;            // 3 s geradeaus, 3 s abbiegen (90°), dann geradeaus
   ride.hdg=(demoTurn.h+demoTurn.dir*Math.max(0,Math.min(90,(s-3)*30))+360)%360;blinkWatch();
   if(!(S.mode===1||S.mode===2))demoTurn=null}
+
+/* ================= Straßen-Sperre: nur Blinker, Warnblinker, Bremslicht – gespeichert im Roller ================= */
+let pendingStreet=null;
+const lockHint='Straßen-Sperre ist an – nur Blinker und Warnblinker.';
+function streetRender(){document.body.classList.toggle('locked',!!S.street);$('sLock').checked=!!S.street;
+  $('lockSub').textContent=S.street?'An: Effekte, Shows und Musik sind im Roller gesperrt. Bleibt so, bis du sie hier ausschaltest.':'Nur Blinker, Warnblinker und Bremslicht. Bleibt im Roller gespeichert – auch wenn die App zu ist.'}
+function fwHasLock(){if(demo||!S.fw)return true;const v=parseFloat(S.fw);return!(v<3.3)}
+function setStreet(on){on=!!on;
+  if(cmd&&!fwHasLock()){toast('Dafür braucht der Roller Firmware 3.3 (Mehr → Firmware-Update).');streetRender();return}
+  if(!(cmd||demo)){pendingStreet=on;toast('Wird nach dem Verbinden '+(on?'eingeschaltet':'ausgeschaltet')+' …');if(cfg.autoConn)autoConnect();return}
+  S.street=on;if(on&&S.mode>3){if(showOn)showStop();if(musOn)musicStop();setMode(0)}
+  send('E'+(on?1:0));streetRender();render();toast(on?'Straßen-Sperre an':'Straßen-Sperre aus');vib(on?[15,40,15]:10)}
+$('sLock').onchange=()=>setStreet($('sLock').checked);
+// Effekte, Shows und Musik sperren, solange sie an ist (der Roller blockt zusätzlich selbst)
+let lockToastT=0;const lockToast=()=>{const n=Date.now();if(n-lockToastT>1500){lockToastT=n;toast(lockHint)}};
+// unterste Ebene: kein Effekt-Modus und keine Effekt-Befehle, solange die Sperre an ist
+{const s0=setMode;setMode=function(m){if(S.street&&m>3){lockToast();m=0}return s0(m)}}
+{const d0=send;send=function(t){if(S.street&&typeof t==='string'&&(/^[LJZQ]/.test(t)||(/^m\d+$/.test(t)&&+t.slice(1)>3))){lockToast();return queue}return d0(t)}}
+{const p0=pick;pick=function(m,force){if(S.street&&m>3){toast(lockHint);return}return p0(m,force)}}
+{const p0=playShow;playShow=function(...a){if(S.street){toast(lockHint);return}return p0.apply(this,a)}}
+{const p0=musicStart;musicStart=function(...a){if(S.street){toast(lockHint);return}return p0.apply(this,a)}}
+{const a0=afterConnect;afterConnect=function(){a0();if(pendingStreet!==null){const v=pendingStreet;pendingStreet=null;setTimeout(()=>setStreet(v),600)}}}
+// nova://strasse?an=1 (an), ?an=0 (aus), ohne an = umschalten – aus Kurzbefehlen / Zurücktippen
+window.novaStreet=v=>{v=+v;if(![0,1,2].includes(v))return;setStreet(v===2?!S.street:v===1)};
+{const q=new URLSearchParams(location.search).get('strasse');if(q==='0'||q==='1'||q==='2')setTimeout(()=>window.novaStreet(+q),300)}
+$('lockHow').onclick=()=>{const b=sheet('shLock','Straßen-Sperre ohne App');
+  b.innerHTML='<p class="mut">So schaltest du die Sperre mit zweimal hinten aufs iPhone tippen – auch wenn NOVA zu ist. Die App öffnet sich kurz, verbindet sich und schaltet um.</p>'+
+  '<ol class="steps2" style="margin:12px 0 0 18px;line-height:1.6;font-size:14px">'+
+  '<li>App <b>Kurzbefehle</b> öffnen → <b>+</b> → Aktion <b>„URL öffnen“</b>.</li>'+
+  '<li>Als URL eintragen: <b>nova://strasse?an=1</b> (an) oder <b>nova://strasse</b> (umschalten). Kurzbefehl „Straße“ nennen.</li>'+
+  '<li>iPhone-<b>Einstellungen → Bedienungshilfen → Tippen → Auf Rückseite tippen → Doppeltippen</b> → den Kurzbefehl „Straße“ wählen.</li>'+
+  '<li>Fertig: zweimal hinten tippen = Sperre an.</li></ol>'+
+  '<p class="hint2">„Verbinden beim Öffnen“ sollte an sein, damit die App sich von selbst mit dem Roller verbindet. Die Sperre bleibt im Roller gespeichert, auch nach dem Ausschalten.</p>'};
+streetRender();
+{const r0=render;render=function(...a){const x=r0.apply(this,a);if(typeof streetRender==='function'&&document.body)streetRender();return x}}
 
 
 /* ---------- Start ---------- */
