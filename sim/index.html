@@ -66,7 +66,7 @@ button.on{background:var(--blue);border-color:transparent;color:#fff}
 <div class="hud br"><div class="panel" style="width:220px">
   <span class="lbl">Umgebung</span>
   <div class="sl">Nebel<input type="range" id="fog" min="0" max="100" value="55"></div>
-  <div class="sl">Licht<input type="range" id="amb" min="0" max="100" value="18"></div>
+  <div class="sl">Licht<input type="range" id="amb" min="0" max="100" value="35"></div>
   <div class="sl">Glühen<input type="range" id="glow" min="0" max="100" value="60"></div>
 </div></div>
 
@@ -107,6 +107,9 @@ controls.minDistance=1.2;controls.maxDistance=9;controls.maxPolarAngle=Math.PI*0
 const hemi=new THREE.HemisphereLight(0x8aa4d6,0x080808,0.18);scene.add(hemi);
 const moon=new THREE.DirectionalLight(0x9db4ff,0.12);moon.position.set(-4,7,-3);moon.castShadow=true;moon.shadow.mapSize.set(1024,1024);
 Object.assign(moon.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:20});scene.add(moon);
+// kühles Kantenlicht von hinten, damit die Silhouette des Rollers sichtbar bleibt
+const rim=new THREE.DirectionalLight(0x7f9cd8,0.6);rim.position.set(-2,2.5,-4);scene.add(rim);
+const fill=new THREE.PointLight(0x9fb4e0,1.2,6,2);fill.position.set(2,1.6,2);scene.add(fill);
 
 // Boden: nasser Asphalt
 function noiseTex(size,fn){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),im=g.createImageData(size,size);
@@ -186,7 +189,7 @@ float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){float edge=pow(abs(dot(normalize(vN),normalize(vV))),1.6);float fall=pow(1.-vY,2.2);
  float n=n3(vW*2.2+vec3(0.,uT*0.25,uT*0.15))*0.6+n3(vW*5.+vec3(uT*0.4,0.,0.))*0.4;
- float a=uI*uFog*edge*fall*(0.45+0.9*n)*0.55;gl_FragColor=vec4(uCol*a,a);}`;
+ float a=uI*uFog*edge*fall*(0.45+0.9*n)*0.9;gl_FragColor=vec4(uCol*a,a);}`;
 const lamps=LAMPS.map(L=>{
   const g=new THREE.Group();g.position.set(...L.pos);scooter.add(g);
   const dir=new THREE.Vector3(...L.dir).normalize();g.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir);
@@ -219,7 +222,7 @@ for(let i=0;i<NP;i++){pPos[i*3]=(Math.random()-.5)*7;pPos[i*3+1]=Math.random()*1
 pGeo.setAttribute('position',new THREE.BufferAttribute(pPos,3));pGeo.setAttribute('color',new THREE.BufferAttribute(pCol,3));
 const pMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,uniforms:{uSize:{value:60},uTex:{value:glowTex()}},
   vertexShader:`uniform float uSize;varying vec3 vC;void main(){vC=color;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=uSize/-mv.z;gl_Position=projectionMatrix*mv;}`,
-  fragmentShader:`uniform sampler2D uTex;varying vec3 vC;void main(){float a=texture2D(uTex,gl_PointCoord).r;gl_FragColor=vec4(vC*a,a);}`});
+  fragmentShader:`uniform sampler2D uTex;varying vec3 vC;void main(){float a=texture2D(uTex,gl_PointCoord).r;a*=a;gl_FragColor=vec4(min(vC,vec3(.35))*a,a);}`});
 const particles=new THREE.Points(pGeo,pMat);scene.add(particles);
 // Regen
 const NR=1800,rGeo=new THREE.BufferGeometry(),rPos=new Float32Array(NR*6);
@@ -242,8 +245,8 @@ $('rot').onclick=()=>{controls.autoRotate=!controls.autoRotate;controls.autoRota
 $('rain').onclick=()=>{rain.visible=!rain.visible;$('rain').classList.toggle('on',rain.visible)};
 $('full').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d)};
 const fogR=$('fog'),ambR=$('amb'),glowR=$('glow');
-function envUpdate(){const f=fogR.value/100;scene.fog.density=0.015+f*0.11;lamps.forEach(l=>l.coneMat.uniforms.uFog.value=0.1+f*1.0);pMat.uniforms.uSize.value=30+f*70;
-  const a=ambR.value/100;hemi.intensity=0.05+a*0.7;moon.intensity=0.03+a*0.5;bloom.strength=glowR.value/100*1.6}
+function envUpdate(){const f=fogR.value/100;scene.fog.density=0.015+f*0.11;lamps.forEach(l=>l.coneMat.uniforms.uFog.value=0.1+f*1.0);pMat.uniforms.uSize.value=(18+f*30)*renderer.getPixelRatio();
+  const a=ambR.value/100;hemi.intensity=0.05+a*0.9;moon.intensity=0.03+a*0.6;rim.intensity=0.2+a*1.6;bloom.strength=glowR.value/100*1.6}
 [fogR,ambR,glowR].forEach(r=>r.oninput=envUpdate);envUpdate();
 
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);bloom.resolution.set(w/2,h/2);camera.aspect=w/h;
@@ -329,9 +332,9 @@ function loop(){
   const fogAmt=fogR.value/100;
   for(let i=0;i<NP;i++){const k=i*3;pPos[k]+=Math.sin(t*0.2+pSeed[i]*6)*0.0015;pPos[k+1]+=0.0008*(pSeed[i]-.3);pPos[k+2]+=Math.cos(t*0.17+pSeed[i]*5)*0.0015;
     if(pPos[k+1]>1.7)pPos[k+1]=0;if(pPos[k+1]<0)pPos[k+1]=1.7;
-    let r=0.012,g=0.014,b=0.02;
+    let r=0.004,g=0.005,b=0.007;
     for(const l of lamps){if(l.cur<0.01)continue;const dx=pPos[k]-l.world.x,dy=pPos[k+1]-l.world.y,dz=pPos[k+2]-l.world.z,d2=dx*dx+dy*dy+dz*dz;
-      const f=l.cur*0.12/(0.05+d2);r+=f*(l.L.col>>16&255)/255;g+=f*(l.L.col>>8&255)/255;b+=f*(l.L.col&255)/255}
+      const f=l.cur*0.018/(0.03+d2);r+=f*(l.L.col>>16&255)/255;g+=f*(l.L.col>>8&255)/255;b+=f*(l.L.col&255)/255}
     pCol[k]=r*fogAmt;pCol[k+1]=g*fogAmt;pCol[k+2]=b*fogAmt}
   pGeo.attributes.position.needsUpdate=true;pGeo.attributes.color.needsUpdate=true;
   if(rain.visible){for(let i=0;i<NR;i++){const k=i*6;rPos[k+1]-=0.12;rPos[k+4]-=0.12;if(rPos[k+4]<0){rPos[k+1]+=5;rPos[k+4]+=5}}rGeo.attributes.position.needsUpdate=true}
