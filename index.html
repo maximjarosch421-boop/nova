@@ -2599,7 +2599,8 @@ function simDisconnect(quiet){if(!sim)return;const s=sim;sim=null;try{s.mq.pub(s
 function simTick(now){
   if(!sim||!sim.mq.ok||now-sim.lastT<50)return;sim.lastT=now;
   const c=frame.cur||[0,0,0,0],msg={L:c.map(v=>Math.round(clamp(v,0,1)*100)),br:S.bright,sp:demo?simKmh:Math.round(curSpd||0)};
-  if(now-sim.lastMeta>1000){sim.lastMeta=now;Object.assign(msg,{m:S.mode,n:showOn?(P.name||'Licht-Show'):(S.mode===15&&curFxName?curFxName:NAMES[S.mode]||''),b:S.v>1?pctOfV(S.v):null,v:S.v,bk:!!S.braking,al:!!S.alarm,name:cfg.name||''})}
+  const nm=showOn?(P.name||'Licht-Show'):(S.mode===15&&curFxName?curFxName:NAMES[S.mode]||'');
+  if(now-sim.lastMeta>1000||sim.lastM!==S.mode||sim.lastN!==nm){sim.lastMeta=now;sim.lastM=S.mode;sim.lastN=nm;Object.assign(msg,{m:S.mode,n:showOn?(P.name||'Licht-Show'):(S.mode===15&&curFxName?curFxName:NAMES[S.mode]||''),b:S.v>1?pctOfV(S.v):null,v:S.v,bk:!!S.braking,al:!!S.alarm,name:cfg.name||''})}
   sim.mq.pub(sim.topic,JSON.stringify(msg))}
 setInterval(()=>{if(sim&&document.hidden)simTick(performance.now())},250);   // Ersatz, wenn keine Frames gezeichnet werden
 function simRender(){

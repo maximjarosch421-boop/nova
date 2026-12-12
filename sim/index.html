@@ -38,6 +38,16 @@ button.on{background:var(--blue);border-color:transparent;color:#fff}
 .sl input{flex:1;accent-color:var(--blue)}
 .hide{display:none!important}
 #hint{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;color:var(--dim);font-size:13px;pointer-events:none}
+.dl{position:fixed;z-index:3;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 104px);width:300px;max-height:min(560px,calc(100vh - 230px));overflow:auto}
+.dl .row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--mut)}
+.dl input[type=text],.dl input[type=number]{flex:1;min-width:0;height:34px;background:#0c0d0f;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:0 10px;font:inherit}
+.dl input[type=checkbox]{accent-color:var(--blue);width:16px;height:16px}
+.dl .map{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.dl .mi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;font-size:13px}
+.dl .mi code{color:var(--dim);font-size:11px}
+.dl .mi button{height:28px;padding:0 10px;font-size:12px}
+.dl .log{margin-top:8px;font:11px/1.5 ui-monospace,Consolas,monospace;color:var(--dim);white-space:pre-wrap;max-height:90px;overflow:auto}
+.dl p{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.45}
 .lamps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
 .lamps i{height:5px;border-radius:2px;background:#1b1e22}
 @media (max-width:640px){.code b{font-size:26px}#qr{width:66px;height:66px}.mode{font-size:18px}.br .panel{display:none}}
@@ -71,9 +81,23 @@ button.on{background:var(--blue);border-color:transparent;color:#fff}
   <div class="sl">Glühen<input type="range" id="glow" min="0" max="100" value="60"></div>
 </div></div>
 
+<div class="panel dl hide" id="dl">
+  <span class="lbl">Kellerlicht · Daslight 5</span>
+  <div id="dlWeb"><p>Das geht nur in der Windows-App (NOVA-Simulator.exe), weil der Browser keine OSC-Nachrichten an Programme auf dem PC schicken darf.</p></div>
+  <div id="dlApp" class="hide">
+    <label class="row"><input type="checkbox" id="dlOn"> An Daslight senden</label>
+    <div class="row">IP<input type="text" id="dlHost" value="127.0.0.1" spellcheck="false"> Port<input type="number" id="dlPort" value="8000" min="1" max="65535" style="flex:0 0 76px"></div>
+    <label class="row"><input type="checkbox" id="dlFlash"> Blitze bei jedem Aufleuchten</label>
+    <label class="row"><input type="checkbox" id="dlLevel"> Helligkeit dauerhaft senden (Fader)</label>
+    <p>Einrichten: In Daslight die OSC-Eingabe auf diesen Port stellen, in den Zuordnungs-Modus wechseln, eine Szene anklicken und hier bei passendem Effekt auf „Test“ drücken.</p>
+    <div class="map" id="dlMap"></div>
+    <div class="log" id="dlLog"></div>
+  </div>
+</div>
+
 <div class="hud bc">
   <button data-cam="follow">Folgen</button><button data-cam="side" class="on">Seite</button><button data-cam="front">Vorne</button><button data-cam="back">Hinten</button><button data-cam="top">Oben</button><button data-cam="low">Tief</button>
-  <button id="rot">Drehen</button><button id="rain">Regen</button><button id="full">Vollbild</button>
+  <button id="rot">Drehen</button><button id="rain">Regen</button><button id="full">Vollbild</button><button id="dlBtn">Kellerlicht</button>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -327,7 +351,8 @@ function onMsg(m,topic,txt){let j;try{j=JSON.parse(txt)}catch(e){return}
   if('b' in j)$('bat').textContent=j.b==null?'–':j.b+' %';
   if('sp' in j)live.sp=Math.max(0,Math.min(120,+j.sp||0));
   if(typeof j.name==='string')$('who').textContent=j.name?'Live · '+j.name.slice(0,20):'Live';
-  if(j.al)$('mode').textContent='Alarm!'}
+  if(j.al)$('mode').textContent='Alarm!';
+  dlFeed(j)}
 function srvStatus(){const n=mqs.length;
   if(linked)return;setStatus(n?'Bereit – Code in der App eintippen ('+n+'/'+BROKERS.length+' Server)':'Suche Server …')}
 function keep(url,topic){const m=new Mqtt(url);
@@ -345,6 +370,44 @@ function connectBroker(){
   BROKERS.forEach(u=>keep(u,topic));
 }
 connectBroker();
+
+/* ================= Kellerlicht: OSC an Daslight 5 (nur in der EXE) ================= */
+const TAURI=window.__TAURI__&&window.__TAURI__.core;
+const NOVA_NAMES=['Aus','Blinker links','Blinker rechts','Warnblinker','Lauflicht','Wechsel','Strobo','Breathing','Alle an','Vorne an','Hinten an','Polizei','SOS','Startsequenz','Finden','Eigener Effekt','Musik','Herzschlag','Feuer','Gewitter','Glitzer','Knight Rider','Countdown','Startampel','Speicherplatz'];
+const dl={on:false,host:'127.0.0.1',port:8000,flash:true,level:false,m:null,show:'',prev:[0,0,0,0],lastFlash:[0,0],lastLvl:0,lvl:[-1,-1],brk:null};
+try{Object.assign(dl,JSON.parse(localStorage.getItem('nova.dl')||'{}'));dl.m=null;dl.show='';dl.brk=null}catch(e){}
+const dlSave=()=>{try{localStorage.setItem('nova.dl',JSON.stringify({on:dl.on,host:dl.host,port:dl.port,flash:dl.flash,level:dl.level}))}catch(e){}};
+function dlLog(t){const e=$('dlLog');e.textContent=(new Date().toLocaleTimeString('de-DE')+'  '+t+'\n'+e.textContent).slice(0,1500)}
+async function osc(addr,vals,quiet){if(!TAURI)return;
+  try{await TAURI.invoke('osc_send',{host:dl.host,port:+dl.port,address:addr,values:vals});if(!quiet)dlLog(addr+' '+vals.join(' '))}
+  catch(e){dlLog('Fehler: '+e)}}
+// „Taste drücken und loslassen“ – so lassen sich Szenen in Daslight auslösen
+const press=(addr,quiet)=>{osc(addr,[1],quiet);setTimeout(()=>osc(addr,[0],true),80)};
+$('dlBtn').onclick=()=>{const open=$('dl').classList.toggle('hide')===false;$('dlBtn').classList.toggle('on',open);document.querySelector('.hud.br').classList.toggle('hide',open)};
+if(TAURI){$('dlWeb').classList.add('hide');$('dlApp').classList.remove('hide')}
+$('dlOn').checked=dl.on;$('dlHost').value=dl.host;$('dlPort').value=dl.port;$('dlFlash').checked=dl.flash;$('dlLevel').checked=dl.level;
+$('dlOn').onchange=e=>{dl.on=e.target.checked;dlSave();dlLog(dl.on?'Senden an':'Senden aus')};
+$('dlHost').onchange=e=>{dl.host=e.target.value.trim()||'127.0.0.1';dlSave()};
+$('dlPort').onchange=e=>{dl.port=Math.max(1,Math.min(65535,+e.target.value||8000));e.target.value=dl.port;dlSave()};
+$('dlFlash').onchange=e=>{dl.flash=e.target.checked;dlSave()};$('dlLevel').onchange=e=>{dl.level=e.target.checked;dlSave()};
+{const rows=[...NOVA_NAMES.map((n,i)=>[n,'/nova/mode/'+i]),['Licht-Show (aus Song)','/nova/show'],['Blitz vorne','/nova/flash/front'],['Blitz hinten','/nova/flash/rear'],['Bremslicht an','/nova/brake']];
+ $('dlMap').innerHTML=rows.map((r,i)=>'<div class="mi"><span>'+r[0]+'<br><code>'+r[1]+'</code></span><button data-dl="'+i+'">Test</button></div>').join('');
+ $('dlMap').querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>press(rows[+b.dataset.dl][1]))}
+/* wird bei jeder Nachricht vom Handy aufgerufen */
+function dlFeed(j){if(!TAURI||!dl.on)return;const now=performance.now();
+  if(typeof j.m==='number'&&typeof j.n==='string'){
+    const isShow=j.n&&NOVA_NAMES[j.m]!==j.n&&j.m!==15;   // Name passt nicht zum Modus → Licht-Show läuft
+    if(isShow&&dl.show!==j.n){dl.show=j.n;dl.m=null;press('/nova/show')}
+    else if(!isShow&&dl.m!==j.m){dl.m=j.m;dl.show='';press('/nova/mode/'+j.m)}}
+  if(typeof j.bk==='boolean'&&dl.brk!==j.bk){dl.brk=j.bk;osc('/nova/brake',[j.bk?1:0])}
+  if(Array.isArray(j.L)){const L=j.L.map(v=>(+v||0)/100);
+    if(dl.flash){[[0,1],[2,3]].forEach((pair,k)=>{const was=Math.max(dl.prev[pair[0]],dl.prev[pair[1]]),is=Math.max(L[pair[0]],L[pair[1]]);
+      if(was<0.3&&is>0.7&&now-dl.lastFlash[k]>60){dl.lastFlash[k]=now;press(k?'/nova/flash/rear':'/nova/flash/front',true)}})}
+    if(dl.level&&now-dl.lastLvl>50){dl.lastLvl=now;const f=Math.max(L[0],L[1]),r=Math.max(L[2],L[3]);
+      if(Math.abs(f-dl.lvl[0])>0.02){dl.lvl[0]=f;osc('/nova/level/front',[f],true)}if(Math.abs(r-dl.lvl[1])>0.02){dl.lvl[1]=r;osc('/nova/level/rear',[r],true)}}
+    dl.prev=L}}
+
+window.__novaDl=dlFeed;   // für automatische Tests
 
 /* ================= Schleife ================= */
 const clock=new THREE.Clock();let t0=performance.now();
