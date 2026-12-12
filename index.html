@@ -601,6 +601,11 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
   </div>
 
   <button class="bigbtn hidden" id="openSim" style="background:var(--blue);color:#fff"><svg class="ic"><use href="#i-device-desktop"/></svg><div><b id="simBigT">3D-Simulator verbinden</b><small style="color:rgba(255,255,255,.8)" id="simBigS">Deinen Roller in Echtzeit am PC sehen</small></div><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+  <div class="card hidden" id="simDrive" style="margin-bottom:10px">
+    <div class="rec2"><span>Tempo im Simulator</span><b id="simKmhV">0 km/h</b></div>
+    <input type="range" id="simKmh" min="0" max="60" step="1" value="0" style="width:100%;margin-top:10px;accent-color:var(--blue)">
+    <div class="btnrow"><button class="btn" data-kmh="0">Stopp</button><button class="btn" data-kmh="20">20</button><button class="btn" data-kmh="25">25</button><button class="btn" data-kmh="45">45</button></div>
+  </div>
   <button class="bigbtn" id="openCk"><svg class="ic"><use href="#i-gauge"/></svg><div><b>Cockpit</b><small>Tacho, Schräglage & große Blinker</small></div><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
 
   <div class="card">
@@ -2555,6 +2560,10 @@ class Mqtt{
   pub(topic,msg){if(!this.ok)return;const p=new TextEncoder().encode(msg);this.ws.send(this.pkt(0x30,[...this.str(topic),...p]))}
   close(){try{this.ws.send(new Uint8Array([0xE0,0]));this.ws.close()}catch(e){}}}
 
+let simKmh=0;
+function setSimKmh(v){simKmh=clamp(Math.round(+v||0),0,60);$('simKmh').value=simKmh;$('simKmhV').textContent=simKmh+' km/h'}
+$('simKmh').oninput=e=>setSimKmh(e.target.value);
+document.querySelectorAll('[data-kmh]').forEach(b=>b.onclick=()=>{setSimKmh(b.dataset.kmh);vib(8)});
 let sim=null;    // {code,mq,topic,acked,lastT,lastMeta}
 const simSay=t=>{const e=$('simSt');if(e)e.textContent=t};
 async function simTry(url,code){
@@ -2584,12 +2593,12 @@ async function simConnect(code){
 function simDisconnect(quiet){if(!sim)return;const s=sim;sim=null;try{s.mq.pub(s.topic,JSON.stringify({bye:1}));s.mq.close()}catch(e){}if(!quiet)toast('Simulator getrennt');simRender()}
 function simTick(now){
   if(!sim||!sim.mq.ok||now-sim.lastT<50)return;sim.lastT=now;
-  const c=frame.cur||[0,0,0,0],msg={L:c.map(v=>Math.round(clamp(v,0,1)*100)),br:S.bright};
-  if(now-sim.lastMeta>1000){sim.lastMeta=now;Object.assign(msg,{m:S.mode,n:showOn?(P.name||'Licht-Show'):(S.mode===15&&curFxName?curFxName:NAMES[S.mode]||''),b:S.v>1?pctOfV(S.v):null,v:S.v,bk:!!S.braking,al:!!S.alarm,sp:Math.round(curSpd||0),name:cfg.name||''})}
+  const c=frame.cur||[0,0,0,0],msg={L:c.map(v=>Math.round(clamp(v,0,1)*100)),br:S.bright,sp:demo?simKmh:Math.round(curSpd||0)};
+  if(now-sim.lastMeta>1000){sim.lastMeta=now;Object.assign(msg,{m:S.mode,n:showOn?(P.name||'Licht-Show'):(S.mode===15&&curFxName?curFxName:NAMES[S.mode]||''),b:S.v>1?pctOfV(S.v):null,v:S.v,bk:!!S.braking,al:!!S.alarm,name:cfg.name||''})}
   sim.mq.pub(sim.topic,JSON.stringify(msg))}
 setInterval(()=>{if(sim&&document.hidden)simTick(performance.now())},250);   // Ersatz, wenn keine Frames gezeichnet werden
 function simRender(){
-  const on=!!sim;$('openSim').classList.toggle('hidden',!(demo||on));
+  const on=!!sim;$('simDrive').classList.toggle('hidden',!(on&&demo));$('openSim').classList.toggle('hidden',!(demo||on));
   $('simBigT').textContent=on?'Simulator verbunden':'3D-Simulator verbinden';
   $('simBigS').textContent=on?'Code '+sim.code+' · antippen zum Trennen':'Deinen Roller in Echtzeit am PC sehen';
   const st=$('simSt');if(st&&on)st.textContent='Verbunden mit Code '+sim.code}

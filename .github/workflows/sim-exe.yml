@@ -1,0 +1,51 @@
+name: Simulator-EXE bauen
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'sim/**'
+      - 'desktop/**'
+      - '.github/workflows/sim-exe.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Simulator-Seite mit allen Dateien vorbereiten
+        shell: bash
+        run: ./desktop/prepare.sh
+
+      - name: EXE kompilieren
+        working-directory: desktop
+        shell: bash
+        run: |
+          npm install --no-audit --no-fund
+          npx tauri build --no-bundle
+          cp src-tauri/target/release/nova-simulator.exe ../NOVA-Simulator.exe
+          ls -la ../NOVA-Simulator.exe
+
+      - name: Als Download veröffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: simulator
+          name: NOVA 3D-Simulator (Windows)
+          body: |
+            NOVA-Simulator als einzelne EXE für Windows 10/11 – keine Installation nötig.
+            Herunterladen, doppelklicken, Code in der NOVA-App eintippen (Demo → 3D-Simulator).
+            Windows warnt evtl. („Unbekannter Herausgeber“): „Weitere Informationen“ → „Trotzdem ausführen“.
+          files: NOVA-Simulator.exe
+          make_latest: false

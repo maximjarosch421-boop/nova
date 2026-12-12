@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050608">
 <meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
 <title>NOVA · 3D-Simulator</title>
 <style>
 :root{--bg:#050608;--c1:rgba(20,22,25,.82);--line:rgba(255,255,255,.08);--ink:#f3f4f6;--mut:#8c919a;--dim:#5c626b;--blue:#4c8dff;
@@ -58,7 +59,7 @@ button.on{background:var(--blue);border-color:transparent;color:#fff}
   <div class="panel">
     <span class="lbl" id="who">Vorschau</span>
     <div class="mode" id="mode">Warte auf dein Handy</div>
-    <div class="meta"><span>Akku <b id="bat">–</b></span><span>Tempo <b id="spd">–</b></span></div>
+    <div class="meta"><span>Akku <b id="bat">–</b></span><span>Tempo <b id="spd">–</b></span><span>Strecke <b id="dist">0 m</b></span></div>
     <div class="lamps"><i id="lp0"></i><i id="lp1"></i><i id="lp2"></i><i id="lp3"></i></div>
   </div>
 </div>
@@ -71,7 +72,7 @@ button.on{background:var(--blue);border-color:transparent;color:#fff}
 </div></div>
 
 <div class="hud bc">
-  <button data-cam="side" class="on">Seite</button><button data-cam="front">Vorne</button><button data-cam="back">Hinten</button><button data-cam="top">Oben</button><button data-cam="low">Tief</button>
+  <button data-cam="follow">Folgen</button><button data-cam="side" class="on">Seite</button><button data-cam="front">Vorne</button><button data-cam="back">Hinten</button><button data-cam="top">Oben</button><button data-cam="low">Tief</button>
   <button id="rot">Drehen</button><button id="rain">Regen</button><button id="full">Vollbild</button>
 </div>
 
@@ -111,27 +112,58 @@ Object.assign(moon.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:20}
 const rim=new THREE.DirectionalLight(0x7f9cd8,0.6);rim.position.set(-2,2.5,-4);scene.add(rim);
 const fill=new THREE.PointLight(0x9fb4e0,1.2,6,2);fill.position.set(2,1.6,2);scene.add(fill);
 
-// Boden: nasser Asphalt
 function noiseTex(size,fn){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d'),im=g.createImageData(size,size);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){const v=fn(x,y);const i=(y*size+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}g.putImageData(im,0,0);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 const hash=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
 function vnoise(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
   const a=hash(xi,yi),b=hash(xi+1,yi),c=hash(xi,yi+1),d=hash(xi+1,yi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
-const roughTex=noiseTex(256,(x,y)=>{const n=vnoise(x/40,y/40)*.6+vnoise(x/12,y/12)*.3+hash(x,y)*.1;return n>0.55?50:150+n*90});   // dunkle Flecken = Pfützen (glatt)
-roughTex.repeat.set(6,6);
-const grainTex=noiseTex(256,(x,y)=>40+hash(x,y)*30+vnoise(x/6,y/6)*25);grainTex.repeat.set(30,30);grainTex.colorSpace=THREE.SRGBColorSpace;
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x2a2c30,map:grainTex,roughness:1,roughnessMap:roughTex,metalness:0.15}));
-ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-// Bordstein + Wand im Hintergrund, damit Licht etwas zum Anstrahlen hat
-const curb=new THREE.Mesh(new THREE.BoxGeometry(30,0.14,0.35),new THREE.MeshStandardMaterial({color:0x3a3c40,roughness:0.85}));curb.position.set(0,0.07,-2.6);curb.receiveShadow=true;scene.add(curb);
-const wall=new THREE.Mesh(new THREE.PlaneGeometry(30,6),new THREE.MeshStandardMaterial({color:0x1d1f23,roughness:0.95,map:noiseTex(256,(x,y)=>60+vnoise(x/8,y/3)*40+hash(x,y)*20)}));
-wall.position.set(0,3,-4.2);wall.receiveShadow=true;scene.add(wall);
-// ferne Straßenlaternen (warm, schwach)
-[-9,9].forEach(x=>{const p=new THREE.PointLight(0xffb36b,6,14,2);p.position.set(x,4.2,-3.4);scene.add(p);
-  const g=new THREE.Mesh(new THREE.SphereGeometry(0.12,16,8),new THREE.MeshBasicMaterial({color:0xffc890}));g.position.copy(p.position);scene.add(g);
-  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.07,4.2,12),new THREE.MeshStandardMaterial({color:0x222428,roughness:.6,metalness:.6}));pole.position.set(x,2.1,-3.5);scene.add(pole)});
-
+// ================= Endlose gerade Straße =================
+// Der Roller bleibt bei z=0 stehen, die Welt läuft unter ihm durch (Fahrtrichtung +z).
+const ROADX=1.6;             // Straßenmitte links vom Roller → er fährt rechts (Blick in +z, rechts ist −x)
+const LEN=180;               // Länge eines Abschnitts, danach wiederholt sich alles
+const scroll=[];             // Objekte, die mit der Fahrt nach hinten wandern
+const texScroll=[];          // Texturen, die mit der Fahrt verschoben werden {t,per}
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
+function scrollTex(t,lenMeters){texScroll.push({t,per:t.repeat.y/lenMeters})}
+// Asphalt: Körnung + Pfützen (glatt = spiegelt die Lichter)
+const roughTex=noiseTex(256,(x,y)=>{const n=vnoise(x/40,y/40)*.6+vnoise(x/12,y/12)*.3+hash(x,y)*.1;return n>0.56?45:165+n*80});
+roughTex.repeat.set(1,LEN/9);scrollTex(roughTex,LEN);
+const grainTex=noiseTex(256,(x,y)=>40+hash(x,y)*30+vnoise(x/6,y/6)*25);grainTex.repeat.set(3,LEN/2.5);grainTex.colorSpace=THREE.SRGBColorSpace;scrollTex(grainTex,LEN);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(8,LEN),new THREE.MeshStandardMaterial({color:0x2a2c30,map:grainTex,roughness:1,roughnessMap:roughTex,metalness:0.15}));
+road.rotation.x=-Math.PI/2;road.position.x=ROADX;road.receiveShadow=true;scene.add(road);
+// Markierungen: Mittellinie gestrichelt (3 m Strich, 3 m Lücke), Randlinien durchgezogen
+const dashTex=canvasTex(8,64,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#d8d8d0';g.fillRect(0,0,w,h/2)});dashTex.repeat.set(1,LEN/6);scrollTex(dashTex,LEN);
+const lineMat=(map)=>new THREE.MeshStandardMaterial({color:0x8e8e88,roughness:0.6,transparent:!!map,alphaMap:map||null,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+const mid=new THREE.Mesh(new THREE.PlaneGeometry(0.13,LEN),lineMat(dashTex));mid.rotation.x=-Math.PI/2;mid.position.set(ROADX,0.002,0);mid.receiveShadow=true;scene.add(mid);
+[-1,1].forEach(sd=>{const e=new THREE.Mesh(new THREE.PlaneGeometry(0.15,LEN),lineMat());e.rotation.x=-Math.PI/2;e.position.set(ROADX+sd*3.75,0.002,0);e.receiveShadow=true;scene.add(e)});
+// Gehwege mit Bordstein
+const paveTex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#55575b';g.fillRect(0,0,w,h);for(let i=0;i<300;i++){g.fillStyle=`rgba(${Math.random()>.5?255:0},${Math.random()>.5?255:0},255,0.025)`;g.fillRect(Math.random()*w,Math.random()*h,3,3)}
+  g.strokeStyle='#33353a';g.lineWidth=3;g.strokeRect(0,0,w,h);g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h/2);g.moveTo(0,h/2);g.lineTo(w,h/2);g.moveTo(w/4,h/2);g.lineTo(w/4,h);g.moveTo(w*3/4,h/2);g.lineTo(w*3/4,h);g.stroke()});
+paveTex.repeat.set(5,LEN/0.6);paveTex.colorSpace=THREE.SRGBColorSpace;scrollTex(paveTex,LEN);
+[-1,1].forEach(sd=>{const w=3;const pv=new THREE.Mesh(new THREE.BoxGeometry(w,0.14,LEN),new THREE.MeshStandardMaterial({color:0x8a8c90,map:paveTex,roughness:0.8,roughnessMap:roughTex}));
+  pv.position.set(ROADX+sd*(4+w/2),0.07,0);pv.receiveShadow=true;scene.add(pv)});
+// Wiese/Boden weiter außen
+const dirt=new THREE.Mesh(new THREE.PlaneGeometry(80,LEN),new THREE.MeshStandardMaterial({color:0x101210,roughness:1}));dirt.rotation.x=-Math.PI/2;dirt.position.set(ROADX,-0.01,0);scene.add(dirt);
+// Häuser mit beleuchteten Fenstern links und rechts
+function facadeTex(seed){return canvasTex(128,256,(g,w,h)=>{g.fillStyle='#16171a';g.fillRect(0,0,w,h);
+  for(let y=14;y<h-10;y+=26)for(let x=10;x<w-10;x+=24){const r=hash(x+seed*7,y+seed);const lit=r>0.8;
+    g.fillStyle=lit?(r>0.9?'#ffd9a0':'#e9b673'):'#0b0c0e';g.fillRect(x,y,14,16)}})}
+function winTex(seed){return canvasTex(128,256,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);
+  for(let y=14;y<h-10;y+=26)for(let x=10;x<w-10;x+=24){const r=hash(x+seed*7,y+seed);if(r>0.8){g.fillStyle=r>0.9?'#ffd9a0':'#c88a45';g.fillRect(x,y,14,16)}}})}
+[-1,1].forEach(sd=>{let z=-LEN/2;let i=0;
+  while(z<LEN/2-6){const len=8+hash(i,sd)*9,hgt=7+hash(sd,i)*16,dep=8,seed=i*3+(sd>0?50:0);
+    const fT=facadeTex(seed),eT=winTex(seed);fT.repeat.set(Math.round(len/6),Math.round(hgt/6));eT.repeat.copy(fT.repeat);fT.colorSpace=eT.colorSpace=THREE.SRGBColorSpace;
+    const m=new THREE.Mesh(new THREE.BoxGeometry(dep,hgt,len),new THREE.MeshStandardMaterial({color:0x9a9ca0,map:fT,emissive:0xffffff,emissiveMap:eT,emissiveIntensity:0.28,roughness:0.9}));
+    m.position.set(ROADX+sd*(7.2+dep/2),hgt/2,z+len/2);m.receiveShadow=true;scene.add(m);scroll.push(m);
+    z+=len+1+hash(i*5,sd)*4;i++}});
+// Straßenlaternen abwechselnd links/rechts, alle 30 m
+const poleMat=new THREE.MeshStandardMaterial({color:0x222428,roughness:.6,metalness:.6});
+for(let i=0;i<LEN/30;i++){const sd=i%2?1:-1,g=new THREE.Group();g.position.set(ROADX+sd*4.3,0,-LEN/2+i*30);scene.add(g);scroll.push(g);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.08,5,12),poleMat);pole.position.y=2.5;pole.castShadow=true;g.add(pole);
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(1.2,0.06,0.08),poleMat);arm.position.set(-sd*0.55,4.95,0);g.add(arm);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.08,0.22),new THREE.MeshStandardMaterial({color:0x111,emissive:0xffc68a,emissiveIntensity:4}));head.position.set(-sd*1.05,4.9,0);g.add(head);
+  const p=new THREE.PointLight(0xffb36b,6,14,2);p.position.set(-sd*1.05,4.75,0);g.add(p)}
 /* ================= Roller (vereinfachter Joyor S5) ================= */
 const scooter=new THREE.Group();scene.add(scooter);
 const mFrame=new THREE.MeshStandardMaterial({color:0x17181b,roughness:0.42,metalness:0.65});
@@ -171,7 +203,7 @@ const screen=new THREE.Mesh(new THREE.PlaneGeometry(0.075,0.045),new THREE.MeshB
   const sp=add(new THREE.CylinderGeometry(0.02,0.02,0.08,12),mAccent,[s*0.05,0.26,0.46],[0.35,0,0])});
 const fenF=add(new THREE.TorusGeometry(R+0.02,0.02,10,32,Math.PI*0.5),mMatte,[0,R,0.5],[0,Math.PI/2,0]);fenF.rotation.z=Math.PI*0.5;
 // Ständer
-add(new THREE.CylinderGeometry(0.008,0.008,0.18,8),mRim,[-0.11,0.12,-0.1],[0.3,0,0.5]);
+const stand=add(new THREE.CylinderGeometry(0.008,0.008,0.18,8),mRim,[-0.11,0.12,-0.1],[0.3,0,0.5]);
 scooter.rotation.z=0.035;   // steht leicht schräg auf dem Ständer
 
 /* ================= Lichter (TrottOne-Röhren an den Seitenblenden) ================= */
@@ -235,9 +267,9 @@ const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scen
 const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),0.9,0.55,0.12);composer.addPass(bloom);composer.addPass(new OutputPass());
 
 /* ================= Kamera ================= */
-const CAMS={side:[2.6,1.0,1.5],front:[0.6,0.7,2.6],back:[-0.5,0.8,-2.7],top:[0.01,3.4,0.6],low:[1.6,0.22,1.9]};
+const CAMS={follow:[0.55,1.05,-2.7],side:[2.6,1.0,1.5],front:[0.6,0.7,2.6],back:[-0.5,0.8,-2.7],top:[0.01,3.4,0.6],low:[1.6,0.22,1.9]};
 let camGoal=null;
-function setCam(k){camGoal={p:new THREE.Vector3(...CAMS[k]),t:new THREE.Vector3(0,k==='low'?0.3:0.42,0),k:0};document.querySelectorAll('[data-cam]').forEach(b=>b.classList.toggle('on',b.dataset.cam===k))}
+function setCam(k){camGoal={p:new THREE.Vector3(...CAMS[k]),t:new THREE.Vector3(0,k==='low'?0.3:0.42,k==="follow"?1.4:0),k:0};document.querySelectorAll('[data-cam]').forEach(b=>b.classList.toggle('on',b.dataset.cam===k))}
 camera.position.set(...CAMS.side);setCam('side');
 document.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>setCam(b.dataset.cam));
 controls.addEventListener('start',()=>{camGoal=null;document.querySelectorAll('[data-cam]').forEach(b=>b.classList.remove('on'))});
@@ -245,7 +277,7 @@ $('rot').onclick=()=>{controls.autoRotate=!controls.autoRotate;controls.autoRota
 $('rain').onclick=()=>{rain.visible=!rain.visible;$('rain').classList.toggle('on',rain.visible)};
 $('full').onclick=()=>{const d=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d)};
 const fogR=$('fog'),ambR=$('amb'),glowR=$('glow');
-function envUpdate(){const f=fogR.value/100;scene.fog.density=0.015+f*0.11;lamps.forEach(l=>l.coneMat.uniforms.uFog.value=0.1+f*1.0);pMat.uniforms.uSize.value=(18+f*30)*renderer.getPixelRatio();
+function envUpdate(){const f=fogR.value/100;scene.fog.density=0.008+f*0.075;lamps.forEach(l=>l.coneMat.uniforms.uFog.value=0.1+f*1.0);pMat.uniforms.uSize.value=(18+f*30)*renderer.getPixelRatio();
   const a=ambR.value/100;hemi.intensity=0.05+a*0.9;moon.intensity=0.03+a*0.6;rim.intensity=0.2+a*1.6;bloom.strength=glowR.value/100*1.6}
 [fogR,ambR,glowR].forEach(r=>r.oninput=envUpdate);envUpdate();
 
@@ -254,7 +286,7 @@ function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);c
 addEventListener('resize',resize);resize();
 
 /* ================= Zustand: vom Handy oder Vorschau ================= */
-let live={L:[0,0,0,0],br:100,t:0},lastMsg=0,linked=false;
+let live={L:[0,0,0,0],br:100,t:0,sp:0},lastMsg=0,linked=false;
 const NAMES=['Aus','Blinker links','Blinker rechts','Warnblinker','Lauflicht','Wechsel','Strobo','Breathing','Alle an','Vorne an','Hinten an','Polizei','SOS'];
 function preview(t){   // läuft, solange kein Handy verbunden ist
   const seq=[[3,4000],[4,4000],[1,3000],[2,3000],[7,5000],[11,3000],[8,3000]],tot=seq.reduce((a,s)=>a+s[1],0);let c=t%tot,m=0,acc=0,st=0;
@@ -293,7 +325,7 @@ function onMsg(m,topic,txt){let j;try{j=JSON.parse(txt)}catch(e){return}
   if(typeof j.br==='number')live.br=Math.max(0,Math.min(100,j.br));
   if(typeof j.n==='string')$('mode').textContent=j.n||'–';
   if('b' in j)$('bat').textContent=j.b==null?'–':j.b+' %';
-  if('sp' in j)$('spd').textContent=(j.sp||0)+' km/h';
+  if('sp' in j)live.sp=Math.max(0,Math.min(120,+j.sp||0));
   if(typeof j.name==='string')$('who').textContent=j.name?'Live · '+j.name.slice(0,20):'Live';
   if(j.al)$('mode').textContent='Alarm!'}
 async function connectBroker(){
@@ -314,7 +346,7 @@ connectBroker();
 
 /* ================= Schleife ================= */
 const clock=new THREE.Clock();let t0=performance.now();
-const tmpV=new THREE.Vector3();
+const tmpV=new THREE.Vector3();let vel=0,dist=0,lastHud=0;
 function loop(){
   requestAnimationFrame(loop);
   const now=performance.now(),dt=Math.min(0.05,clock.getDelta()),t=now/1000;
@@ -330,16 +362,29 @@ function loop(){
     l.g.getWorldPosition(l.world);
     const el=$('lp'+i);el.style.background=v>0.02?(i<2?`rgba(255,122,0,${0.25+0.75*v})`:`rgba(255,42,20,${0.25+0.75*v})`):'#1b1e22';
   });
+  // ---------- Fahren ----------
+  const want=(linked?live.sp:0)/3.6;                      // m/s
+  const acc=want>vel?3.2:(want<vel-0.3?6.5:2);            // anfahren sanft, bremsen kräftiger
+  vel+=Math.max(-acc*dt,Math.min(acc*dt,want-vel));if(vel<0.01&&want===0)vel=0;
+  const d=vel*dt;dist+=d;
+  for(const o of scroll){o.position.z-=d;if(o.position.z<-LEN/2-10)o.position.z+=LEN}
+  for(const x of texScroll)x.t.offset.y-=d*x.per;
+  wF.rotation.x+=d/R;wR.rotation.x+=d/R;
+  const moving=vel>0.4;stand.visible=!moving;
+  scooter.rotation.z+=((moving?0:0.035)-scooter.rotation.z)*Math.min(1,dt*4);
+  scooter.position.y=moving?Math.sin(t*23)*0.0015*Math.min(1,vel/8)+(hash(Math.floor(t*30),1)-.5)*0.0012*Math.min(1,vel/6):0;
+  scooter.rotation.x=-(want-vel)*0.004;                    // nickt beim Bremsen leicht nach vorne
+  if(now-lastHud>150){lastHud=now;$('spd').textContent=linked?Math.round(vel*3.6)+' km/h':'–';$('dist').textContent=dist<1000?Math.round(dist)+' m':(dist/1000).toFixed(2)+' km'}
   // Nebel-Teilchen: treiben langsam, leuchten in der Farbe der nahen Lichter
   const fogAmt=fogR.value/100;
-  for(let i=0;i<NP;i++){const k=i*3;pPos[k]+=Math.sin(t*0.2+pSeed[i]*6)*0.0015;pPos[k+1]+=0.0008*(pSeed[i]-.3);pPos[k+2]+=Math.cos(t*0.17+pSeed[i]*5)*0.0015;
+  for(let i=0;i<NP;i++){const k=i*3;pPos[k]+=Math.sin(t*0.2+pSeed[i]*6)*0.0015;pPos[k+1]+=0.0008*(pSeed[i]-.3);pPos[k+2]+=Math.cos(t*0.17+pSeed[i]*5)*0.0015-d;if(pPos[k+2]<-3.5)pPos[k+2]+=7;
     if(pPos[k+1]>1.7)pPos[k+1]=0;if(pPos[k+1]<0)pPos[k+1]=1.7;
     let r=0.004,g=0.005,b=0.007;
     for(const l of lamps){if(l.cur<0.01)continue;const dx=pPos[k]-l.world.x,dy=pPos[k+1]-l.world.y,dz=pPos[k+2]-l.world.z,d2=dx*dx+dy*dy+dz*dz;
       const f=l.cur*0.018/(0.03+d2);r+=f*(l.L.col>>16&255)/255;g+=f*(l.L.col>>8&255)/255;b+=f*(l.L.col&255)/255}
     pCol[k]=r*fogAmt;pCol[k+1]=g*fogAmt;pCol[k+2]=b*fogAmt}
   pGeo.attributes.position.needsUpdate=true;pGeo.attributes.color.needsUpdate=true;
-  if(rain.visible){for(let i=0;i<NR;i++){const k=i*6;rPos[k+1]-=0.12;rPos[k+4]-=0.12;if(rPos[k+4]<0){rPos[k+1]+=5;rPos[k+4]+=5}}rGeo.attributes.position.needsUpdate=true}
+  if(rain.visible){for(let i=0;i<NR;i++){const k=i*6;rPos[k+1]-=0.12;rPos[k+4]-=0.12;rPos[k+2]-=d;rPos[k+5]-=d;if(rPos[k+2]<-4){rPos[k+2]+=8;rPos[k+5]+=8}if(rPos[k+4]<0){rPos[k+1]+=5;rPos[k+4]+=5}}rGeo.attributes.position.needsUpdate=true}
   if(camGoal){camGoal.k=Math.min(1,camGoal.k+dt*1.6);const e=1-Math.pow(1-camGoal.k,3);camera.position.lerp(camGoal.p,e*0.15);controls.target.lerp(camGoal.t,e*0.15);if(camGoal.k>=1)camGoal=null}
   controls.update();composer.render();
 }
