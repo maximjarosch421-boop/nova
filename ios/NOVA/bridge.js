@@ -2,7 +2,7 @@
 (function () {
   if (!window.webkit || !window.webkit.messageHandlers || !window.webkit.messageHandlers.nova) return;
   window.NOVA_APP = true;
-  window.NOVA_CAPS = ['rssi', 'share', 'notify', 'activity', 'cfg'];
+  window.NOVA_CAPS = ['rssi', 'share', 'notify', 'activity', 'activityTest', 'cfg'];
   var pending = {}, seq = 0, devices = {}, chars = {};
 
   function call(cmd, args) {

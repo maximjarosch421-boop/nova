@@ -17,8 +17,8 @@ targets:
       path: NOVA/Info.plist
       properties:
         CFBundleDisplayName: NOVA
-        CFBundleShortVersionString: "1.2"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "1.3"
+        CFBundleVersion: "4"
         UILaunchScreen:
           UIColorName: LaunchBG
         NSBluetoothAlwaysUsageDescription: NOVA verbindet sich per Bluetooth mit den Lichtern an deinem Roller.
@@ -58,8 +58,8 @@ targets:
       path: NOVAWidget/Info.plist
       properties:
         CFBundleDisplayName: NOVA
-        CFBundleShortVersionString: "1.2"
-        CFBundleVersion: "3"
+        CFBundleShortVersionString: "1.3"
+        CFBundleVersion: "4"
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:

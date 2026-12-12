@@ -49,6 +49,9 @@ final class BLEBridge: NSObject, WKScriptMessageHandler, CBCentralManagerDelegat
             NativeExtras.shared.apply(cfg: a); ok(id, true); return
         case "notifyPerm":
             NativeExtras.shared.requestPermission { [weak self] granted in self?.ok(id, granted) }; return
+        case "activityTest":
+            if let err = NativeExtras.shared.runIslandTest() { return fail(id, "NotSupportedError", err) }
+            ok(id, true); return
         case "notify":
             NativeExtras.shared.post(a["title"] as? String ?? "NOVA", a["body"] as? String ?? ""); ok(id, true); return
         case "share":

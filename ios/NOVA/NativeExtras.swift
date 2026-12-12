@@ -53,6 +53,43 @@ final class NativeExtras {
     }
     func disconnected() { endActivity() }
 
+    // MARK: Test der Dynamic Island (ohne Roller)
+    private var testTimer: Timer?
+    private var testTask: UIBackgroundTaskIdentifier = .invalid
+    /// Gibt eine Fehlermeldung zurück oder nil, wenn der Test läuft.
+    func runIslandTest() -> String? {
+        #if canImport(ActivityKit)
+        guard #available(iOS 16.1, *) else { return "Live-Aktivitäten gibt es erst ab iOS 16.1." }
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+            return "Live-Aktivitäten sind für NOVA aus: iPhone-Einstellungen → NOVA → Live-Aktivitäten einschalten."
+        }
+        testTimer?.invalidate(); endActivity()
+        let steps: [(Int, String, Int, Double, Bool)] = [
+            (1, "Blinker links", 84, 52.1, false), (2, "Blinker rechts", 83, 52.0, false), (3, "Warnblinker", 82, 51.9, false),
+            (8, "Alle an", 80, 51.7, false), (21, "Knight Rider", 79, 51.6, false), (0, "Aus", 79, 51.6, true), (9, "Vorne an", 78, 51.5, false)]
+        var i = 0
+        testTask = UIApplication.shared.beginBackgroundTask(withName: "NOVA-Test") { [weak self] in self?.stopTest() }
+        let tick = { [weak self] in
+            guard let self else { return }
+            if i >= steps.count + 2 { self.stopTest(); return }
+            let s = steps[min(i, steps.count - 1)]
+            self.lastContent = ""
+            self.updateActivity(mode: s.1, modeId: s.0, battery: s.2, volt: s.3, alarm: s.4)
+            i += 1
+        }
+        tick()
+        testTimer = Timer.scheduledTimer(withTimeInterval: 4, repeats: true) { _ in tick() }
+        return nil
+        #else
+        return "Live-Aktivitäten werden hier nicht unterstützt."
+        #endif
+    }
+    private func stopTest() {
+        testTimer?.invalidate(); testTimer = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.endActivity() }
+        if testTask != .invalid { UIApplication.shared.endBackgroundTask(testTask); testTask = .invalid }
+    }
+
     // MARK: Mitteilungen
     func requestPermission(_ done: @escaping (Bool) -> Void) {
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { ok, _ in DispatchQueue.main.async { done(ok) } }
