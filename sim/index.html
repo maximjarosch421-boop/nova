@@ -88,7 +88,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 const $=id=>document.getElementById(id);
 const APP='https://maximjarosch421-boop.github.io/nova/';
-const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 
 /* ================= Szene ================= */
 const canvas=$('gl');
@@ -328,19 +328,21 @@ function onMsg(m,topic,txt){let j;try{j=JSON.parse(txt)}catch(e){return}
   if('sp' in j)live.sp=Math.max(0,Math.min(120,+j.sp||0));
   if(typeof j.name==='string')$('who').textContent=j.name?'Live · '+j.name.slice(0,20):'Live';
   if(j.al)$('mode').textContent='Alarm!'}
-async function connectBroker(){
+function srvStatus(){const n=mqs.length;
+  if(linked)return;setStatus(n?'Bereit – Code in der App eintippen ('+n+'/'+BROKERS.length+' Server)':'Suche Server …')}
+function keep(url,topic){const m=new Mqtt(url);
+  m.connect('nova-sim-'+Math.random().toString(36).slice(2,10)).then(()=>{
+    m.sub(topic,txt=>onMsg(m,topic,txt));mqs.push(m);srvStatus();
+    m.onclose=()=>{mqs=mqs.filter(x=>x!==m);srvStatus();setTimeout(()=>keep(url,topic),3000)}
+  }).catch(()=>setTimeout(()=>keep(url,topic),6000))}
+function connectBroker(){
   code=String(1+Math.floor(Math.random()*9))+String(Math.floor(Math.random()*100000)).padStart(5,'0');
   const topic='nova-sim/'+code;
-  // auf beiden Servern gleichzeitig lauschen – die App findet uns über jeden
-  await Promise.all(BROKERS.map(async url=>{const m=new Mqtt(url);
-    try{await m.connect('nova-sim-'+Math.random().toString(36).slice(2,10))}catch(e){return}
-    m.sub(topic,txt=>onMsg(m,topic,txt));
-    m.onclose=()=>{mqs=mqs.filter(x=>x!==m);if(!mqs.length){setStatus('Verbindung zum Server weg – Seite neu laden');linked=false}};
-    mqs.push(m)}));
-  if(!mqs.length){setStatus('Kein Server erreichbar – nur Vorschau. Neu laden zum nochmal Versuchen.');$('code').textContent='------';return}
   $('code').textContent=code.slice(0,3)+' '+code.slice(3);
   try{const q=qrcode(0,'M');q.addData(APP+'?sim='+code);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){$('qr').style.display='none'}
-  setStatus('Bereit – Code in der App eintippen ('+mqs.length+'/2 Server)');
+  setStatus('Suche Server …');
+  // auf allen Servern gleichzeitig lauschen und Verbindungen von selbst neu aufbauen
+  BROKERS.forEach(u=>keep(u,topic));
 }
 connectBroker();
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https://tile.openstreetmap.org; media-src 'none'; connect-src 'self' wss://broker.hivemq.com:8884 wss://test.mosquitto.org:8081; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https://tile.openstreetmap.org; media-src 'none'; connect-src 'self' wss://broker.hivemq.com:8884 wss://broker.emqx.io:8084 wss://test.mosquitto.org:8081; font-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2537,8 +2537,7 @@ function featInit(){
 
 /* ================= 3D-Simulator (Verbindung über einen öffentlichen MQTT-Server) ================= */
 const SIM_URL='https://maximjarosch421-boop.github.io/nova/sim/';
-const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
-const brokerFor=code=>BROKERS[+String(code)[0]>=5?1:0];   // erste Ziffer 1–4 HiveMQ, 5–9 Mosquitto
+const BROKERS=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 /* kleiner MQTT-3.1.1-Client über WebSocket (nur das Nötigste) */
 class Mqtt{
   constructor(url){this.url=url;this.subs={};this.ok=false;this.buf=new Uint8Array(0)}
@@ -2579,9 +2578,9 @@ async function simConnect(code){
   const m=String(code||'').match(/sim=(\d{6})/);code=m?m[1]:String(code||'').replace(/\D/g,'');
   if(code.length!==6){simSay('Der Code hat 6 Ziffern.');toast('Der Code hat 6 Ziffern.');return false}
   simDisconnect(true);
-  const first=brokerFor(code),order=[first,...BROKERS.filter(b=>b!==first)];let errs=[];
+  const order=[BROKERS[0],BROKERS[1],BROKERS[0],BROKERS[2]];let errs=[];   // HiveMQ zweimal, weil der erste Versuch manchmal hängt
   for(let i=0;i<order.length;i++){
-    simSay(i?'Versuche zweiten Server …':'Verbinde …');
+    simSay(i?'Versuche anderen Server ('+(i+1)+'/'+order.length+') …':'Verbinde …');
     const r=await simTry(order[i],code);
     if(r.mq){
       sim={code,mq:r.mq,topic:r.topic,acked:true,lastT:0,lastMeta:0};
