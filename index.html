@@ -234,6 +234,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .ckhead{display:flex;align-items:center;gap:12px;margin:2px 0 6px}
 .ckhead b{font:600 18px var(--disp)}
 .ckhead .pill{margin-left:auto}
+body.locked .spd{display:none!important}
+body.locked .g4{grid-template-columns:repeat(2,1fr)}
 body.locked [data-m]:not([data-m="0"]),body.locked #v-fx .card,body.locked #profs,body.locked .acts{opacity:.35}.ckhead #ckAuto+.pill{margin-left:0}
 #ckMode{width:100%;align-self:stretch;text-align:center;font:600 15px var(--disp);color:var(--mut);margin:-4px 0 8px;letter-spacing:.02em}
 #ckMode.blink{color:#ff8a1f;animation:ckb .76s steps(1) infinite}@keyframes ckb{50%{opacity:.35}}
@@ -696,8 +698,8 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
     <div class="chead"><b>Aktuelle Fahrt</b><button class="act" id="tripEnd">Beenden</button></div>
     <div class="g4">
       <div><div class="lbl">Strecke</div><div class="stat" id="tDist">0,0<small>km</small></div></div>
-      <div><div class="lbl">Ø</div><div class="stat" id="tAvg">0<small>km/h</small></div></div>
-      <div><div class="lbl">Top</div><div class="stat" id="tTop">0<small>km/h</small></div></div>
+      <div class="spd"><div class="lbl">Ø</div><div class="stat" id="tAvg">0<small>km/h</small></div></div>
+      <div class="spd"><div class="lbl">Top</div><div class="stat" id="tTop">0<small>km/h</small></div></div>
       <div><div class="lbl">Zeit</div><div class="stat" id="tTime">0:00</div></div>
     </div>
     <div class="empty" id="gpsHint" style="margin-top:10px">Tacho aus – unter Mehr → „GPS-Tacho“ einschalten.</div>
@@ -891,7 +893,7 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
 <!-- ================= COCKPIT ================= -->
 <div id="cockpit">
   <div class="ckhead"><button class="circ" id="ckX" aria-label="Schließen"><svg class="ic"><use href="#i-chevron-down"/></svg></button><b>Cockpit</b><div class="pill hidden" id="ckAuto" style="margin-left:auto"><svg class="ic"><use href="#i-steering-wheel"/></svg><span>Fahrmodus</span></div><div class="pill" id="ckSt"><span class="dot"></span><span>GPS aus</span></div></div>
-  <div class="speedo">
+  <div class="speedo spd">
     <svg viewBox="0 0 200 150" aria-hidden="true">
       <path d="M30 138.4 A84 84 0 1 1 170 138.4" fill="none" stroke="#1b1e22" stroke-width="10" stroke-linecap="butt"/>
       <path id="spArc" d="M30 138.4 A84 84 0 1 1 170 138.4" fill="none" stroke="#4c8dff" stroke-width="10" stroke-linecap="butt" pathLength="100" stroke-dasharray="0 100"/>
@@ -906,7 +908,7 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
     <div class="tile"><div class="lbl"><svg class="ic"><use href="#i-temperature"/></svg>Temp</div><div class="stat" id="cTemp">–</div></div>
     <div class="tile"><div class="lbl"><svg class="ic"><use href="#i-route"/></svg>Strecke</div><div class="stat" id="cDist">0,0<small>km</small></div></div>
     <div class="tile"><div class="lbl"><svg class="ic"><use href="#i-clock"/></svg>Zeit</div><div class="stat" id="cTime">0:00</div></div>
-    <div class="tile"><div class="lbl"><svg class="ic"><use href="#i-trending-up"/></svg>Top</div><div class="stat" id="cTop">0<small>km/h</small></div></div>
+    <div class="tile spd"><div class="lbl"><svg class="ic"><use href="#i-trending-up"/></svg>Top</div><div class="stat" id="cTop">0<small>km/h</small></div></div>
   </div>
   <div class="lean"><span class="lbl">L</span><div class="track"><i id="cLeanDot"></i></div><span class="lbl">R</span><span class="stat" id="cLean" style="margin:0 0 0 6px;font-size:16px;min-width:40px;text-align:right">–</span></div>
   <div class="ckblink">
@@ -1425,7 +1427,7 @@ function onPos(p){
     else if(street&&curSpd<2){if(!streetLow)streetLow=now;if(now-streetLow>10000){street=false;render()}}
   }
   if(curSpd<2)run25=now;else if(run25&&curSpd>=25){const s=(now-run25)/1000;run25=0;
-    if(s>1&&s<60){meas.t25l=s;if(!meas.t25b||s<meas.t25b)meas.t25b=s;store.set('meas',meas);toast('0–25 km/h in '+num(s,1)+' s')}}
+    if(s>1&&s<60){meas.t25l=s;if(!meas.t25b||s<meas.t25b)meas.t25b=s;store.set('meas',meas);if(!S.street)toast('0–25 km/h in '+num(s,1)+' s')}}
   render();
 }
 function renderTrip(){
@@ -1448,7 +1450,7 @@ function endTrip(){
 function renderTrips(){
   $('trips').innerHTML=trips.length?trips.map(t=>{const d=new Date(t.start);
     return '<div class="trip" data-tid="'+esc(t.id||'')+'"><b>'+esc(d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})+' · '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))+'</b><span>'+
-      num(t.km,1)+' km · Ø '+Math.round(t.avg)+' · Top '+Math.round(t.top)+(Number.isFinite(t.bat)?' · '+t.bat+' %':'')+'</span></div>'}).join(''):
+      num(t.km,1)+' km'+(S.street?'':' · Ø '+Math.round(t.avg)+' · Top '+Math.round(t.top))+(Number.isFinite(t.bat)?' · '+t.bat+' %':'')+'</span></div>'}).join(''):
     '<div class="empty">Noch keine Fahrten gespeichert.</div>';
   $('trips').querySelectorAll('[data-tid]').forEach(el=>el.onclick=()=>{const t=trips.find(x=>x.id===el.dataset.tid);if(t)openTrip(t)});
 }
@@ -2135,12 +2137,12 @@ $('odoSet').onclick=()=>{const v=prompt('Kilometerstand am Roller (Display):',Ma
 /* ---------- Fahrt im Detail ---------- */
 async function openTrip(t){
   const b=sheet('shTrip',dstr(t.start)+' · '+tstr(t.start));
-  b.innerHTML='<div class="kv" style="margin-bottom:12px"><div><small>Strecke</small><b>'+num(t.km,2)+' km</b></div><div><small>Fahrzeit</small><b>'+fmtDur(t.min)+'</b></div><div><small>Ø / Top</small><b>'+Math.round(t.avg)+' / '+Math.round(t.top)+' km/h</b></div>'+
+  b.innerHTML='<div class="kv" style="margin-bottom:12px"><div><small>Strecke</small><b>'+num(t.km,2)+' km</b></div><div><small>Fahrzeit</small><b>'+fmtDur(t.min)+'</b></div><div class="spd"><small>Ø / Top</small><b>'+Math.round(t.avg)+' / '+Math.round(t.top)+' km/h</b></div>'+
     '<div><small>Akku</small><b>'+(Number.isFinite(t.bat)?t.bat+' %':'–')+'</b></div><div><small>Spannung</small><b>'+(t.v0?num(t.v0,1)+' → '+num(t.v1,1)+' V':'–')+'</b></div><div><small>Schräglage</small><b>'+(t.lean?t.lean+'°':'–')+'</b></div></div>'+
-    '<div class="card hidden" id="trHill"></div>'+
-    '<div class="seg" id="trSeg"><button class="on" data-c="v">Tempo</button><button data-c="g">Gefälle</button><button data-c="r">Straße</button><button data-c="l">Schräglage</button></div>'+
+    '<div class="card hidden spd" id="trHill"></div>'+
+    '<div class="seg" id="trSeg"><button class="on spd" data-c="v">Tempo</button><button data-c="g">Gefälle</button><button data-c="r">Straße</button><button data-c="l">Schräglage</button></div>'+
     '<div class="mapc" id="trMap"></div><div class="legend2"><span id="trL0">langsam</span><i></i><span id="trL1">schnell</span></div>'+
-    '<div class="card" style="margin-top:10px"><div class="chead"><b>Tempo</b></div><svg class="chart" id="trSp" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>'+
+    '<div class="card spd" style="margin-top:10px"><div class="chead"><b>Tempo</b></div><svg class="chart" id="trSp" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>'+
     '<div class="card hidden" id="trAltC"><div class="chead"><b>Höhenprofil</b><span class="mut small" id="trAltS"></span></div><svg class="chart" id="trAlt" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>'+
     '<div class="card"><div class="chead"><b>Akku-Spannung</b></div><svg class="chart" id="trV" viewBox="0 0 300 120" preserveAspectRatio="none"></svg></div>'+
     '<div class="btnrow"><button class="btn" id="trGpx"><svg class="ic"><use href="#i-file-export"/></svg>GPX</button><button class="btn" id="trCsv"><svg class="ic"><use href="#i-file-export"/></svg>CSV</button><button class="btn" id="trDel"><svg class="ic"><use href="#i-trash"/></svg>Löschen</button></div>';
@@ -2149,7 +2151,7 @@ async function openTrip(t){
   const draw=c=>{const lab={v:['langsam','schnell'],g:['eben/bergauf','steil bergab'],r:['glatt','holprig'],l:['gerade','schräg']}[c];$('trL0').textContent=lab[0];$('trL1').textContent=lab[1];
     const mx=c==='v'?Math.max(10,...pts.map(p=>p.v)):1;
     mapView($('trMap'),[pts.map((p,i)=>({la:p.la,lo:p.lo,c:c==='v'?p.v/mx:c==='g'?(hill.g[i]==null?0:Math.max(0,-hill.g[i])/10):c==='r'?(p.r-0.02)/0.25:Math.abs(p.l||0)/35}))])};
-  draw('v');
+  if(S.street){$('trSeg').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y.dataset.c==='r'));draw('r')}else draw('v');
   $('trSeg').querySelectorAll('button').forEach(x=>x.onclick=()=>{$('trSeg').querySelectorAll('button').forEach(y=>y.classList.toggle('on',y===x));draw(x.dataset.c)});
   const t0=pts.length?pts[0].t:0,mm=x=>Math.round((x-t0)/60000)+' min';
   lineChart($('trSp'),[{pts:pts.map(p=>[p.t,p.v]),color:'#4c8dff',fill:true}],{y0:0,fx:mm});
@@ -2288,11 +2290,11 @@ function records(list){
   return{longest:by(t=>t.km),fastest:by(t=>t.top),bestAvg:by(t=>t.km>1?t.avg:0),longestTime:by(t=>t.min),dayKm:Math.max(0,...Object.values(perDay)),streak:streakDays(list),
     lean:Math.max(meas.leanL||0,meas.leanR||0,...list.map(t=>t.lean||0)),t25:meas.t25b,react:rb.react,total:list.reduce((a,t)=>a+t.km,0),n:list.length,night:list.filter(t=>t.night).length}}
 function renderRecords(){
-  const r=records(),row=(l,v,s)=>'<div class="rec2"><span>'+l+'</span><b>'+v+'</b>'+(s?'':'')+'</div>';
+  const r=records(),row=(l,v,s)=>s&&S.street?'':'<div class="rec2"><span>'+l+'</span><b>'+v+'</b></div>';   // s = Tempo-Wert, bei Straßen-Sperre ausblenden
   $('recBody').innerHTML=!trips.length&&!r.t25&&!r.react?'<div class="empty">Noch keine Fahrten – Rekorde kommen mit dem GPS-Tacho.</div>':
-    row('Längste Fahrt',r.longest?num(r.longest.km,1)+' km':'–')+row('Top-Speed',r.fastest?Math.round(r.fastest.top)+' km/h':'–')+row('Bester Schnitt',r.bestAvg?Math.round(r.bestAvg.avg)+' km/h':'–')+
+    row('Längste Fahrt',r.longest?num(r.longest.km,1)+' km':'–')+row('Top-Speed',r.fastest?Math.round(r.fastest.top)+' km/h':'–',1)+row('Bester Schnitt',r.bestAvg?Math.round(r.bestAvg.avg)+' km/h':'–',1)+
     row('Längste Fahrzeit',r.longestTime?fmtDur(r.longestTime.min):'–')+row('Meiste km an einem Tag',r.dayKm?num(r.dayKm,1)+' km':'–')+row('Längste Serie',r.streak?r.streak+' Tag'+(r.streak>1?'e':''):'–')+
-    row('Größte Schräglage',r.lean?Math.round(r.lean)+'°':'–')+row('Beste 0–25 km/h',r.t25?num(r.t25,1)+' s':'–')+row('Beste Reaktion',r.react?num(r.react,3)+' s':'–')+
+    row('Größte Schräglage',r.lean?Math.round(r.lean)+'°':'–')+row('Beste 0–25 km/h',r.t25?num(r.t25,1)+' s':'–',1)+row('Beste Reaktion',r.react?num(r.react,3)+' s':'–')+
     row('Gesamt',num(odoGet(),0)+' km · '+r.n+' Fahrten')}
 
 /* ---------- Erfolge ---------- */
@@ -2310,7 +2312,7 @@ function checkBadges(quiet){
   if(neu.length){store.set('badges',got);if(!quiet){toast('Neuer Erfolg: '+neu.join(', '));vib([20,60,20])}}
   renderBadges()}
 function renderBadges(){const got=store.get('badges',{});
-  $('badges').innerHTML=BADGES.map(([id,n,ic])=>'<div class="bdg'+(got[id]?' got':'')+'" title="'+esc(n)+'">'+ic+'<span>'+esc(n)+'</span></div>').join('');
+  $('badges').innerHTML=BADGES.map(([id,n,ic])=>'<div class="bdg'+(got[id]?' got':'')+(id==='v25'?' spd':'')+'" title="'+esc(n)+'">'+ic+'<span>'+esc(n)+'</span></div>').join('');
   $('badgeN').textContent=Object.keys(got).length+' / '+BADGES.length}
 function renderStats(){renderHealth();renderRecords();renderBadges();renderMaint()}
 
@@ -2331,15 +2333,15 @@ function startStory(p,label){
     '<small>NOVA Rückblick</small><h3>'+(p==='a'?'Deine NOVA-Geschichte':'Dein '+esc(label))+nm+'.</h3><p>Tippen zum Weiterblättern.</p>',
     '<small>Strecke</small><div class="big3" data-count="'+Math.round(r.total)+'">0</div><h3>Kilometer</h3><p>'+(r.total>=42.2?'Das sind '+num(r.total/42.195,1)+' Marathons auf zwei Rädern.':r.total>0?'Jeder Kilometer zählt.':'Noch keine Fahrten mit GPS-Tacho in diesem Zeitraum.')+'</p>',
     '<small>Unterwegs</small><div class="big3" data-count="'+r.n+'">0</div><h3>Fahrten</h3><p>Zusammen '+fmtDur(mins)+' im Sattel.</p>',
-    '<small>Schnellster Moment</small><div class="big3" data-count="'+Math.round(r.fastest?r.fastest.top:0)+'">0</div><h3>km/h Top-Speed</h3><p>'+(r.fastest?'Am '+dstr(r.fastest.start)+' um '+tstr(r.fastest.start)+'.':'')+'</p>',
+    S.street?null:'<small>Schnellster Moment</small><div class="big3" data-count="'+Math.round(r.fastest?r.fastest.top:0)+'">0</div><h3>km/h Top-Speed</h3><p>'+(r.fastest?'Am '+dstr(r.fastest.start)+' um '+tstr(r.fastest.start)+'.':'')+'</p>',
     '<small>Längste Fahrt</small><h3>'+(r.longest?num(r.longest.km,1)+' km':'–')+'</h3><p>'+(r.longest?'Am '+dstr(r.longest.start)+' – '+fmtDur(r.longest.min)+'.':'')+(r.lean?' Größte Schräglage: '+Math.round(r.lean)+'°.':'')+'</p>',
     '<small>Dein Licht</small><h3>'+(fav?esc(NAMES[+fav[0]]||'–'):'Noch kein Lieblingseffekt')+'</h3><p>'+(fav?fav[1]+'× eingeschaltet. ':'')+(favShowName?'Lieblings-Show: „'+esc(favShowName)+'“.':'')+'</p>',
     '<small>Dein Fahr-Typ</small><h3>'+(med==null?'Noch offen':med<9?'Frühaufsteher':med<17?'Tagfahrer':med<21?'Feierabend-Cruiser':'Nachteule')+'</h3><p>'+(r.night?r.night+' Nachtfahrt'+(r.night>1?'en':'')+'. ':'')+(r.streak>1?'Längste Serie: '+r.streak+' Tage am Stück.':'')+'</p>',
     '<small>Erfolge</small><h3>'+(badgesNew.length?badgesNew.length+' neu':'Weiter so')+'</h3><p>'+(badgesNew.length?badgesNew.map(esc).join(' · '):'Die nächsten Abzeichen warten schon.')+'</p>',
-    '<small>Bis bald</small><h3>Gute Fahrt'+nm+'.</h3><p>'+Math.round(r.total)+' km · '+r.n+' Fahrten · '+Math.round(r.fastest?r.fastest.top:0)+' km/h</p><button class="btn w share" id="stShare"><svg class="ic"><use href="#i-share"/></svg>Teilen</button>'];
-  stI=0;$('stBars').innerHTML=stSlides.map(()=>'<i><b></b></i>').join('');$('story').classList.add('on');showSlide();
+    '<small>Bis bald</small><h3>Gute Fahrt'+nm+'.</h3><p>'+Math.round(r.total)+' km · '+r.n+' Fahrten'+(S.street?'':' · '+Math.round(r.fastest?r.fastest.top:0)+' km/h')+'</p><button class="btn w share" id="stShare"><svg class="ic"><use href="#i-share"/></svg>Teilen</button>'];
+  stSlides=stSlides.filter(Boolean);stI=0;$('stBars').innerHTML=stSlides.map(()=>'<i><b></b></i>').join('');$('story').classList.add('on');showSlide();
   $('stX').onclick=closeStory;$('stNext').onclick=()=>{stI<stSlides.length-1?(stI++,showSlide()):closeStory()};$('stPrev').onclick=()=>{if(stI>0){stI--;showSlide()}};
-  const text='Mein NOVA-'+label+': '+Math.round(r.total)+' km, '+r.n+' Fahrten, Top '+Math.round(r.fastest?r.fastest.top:0)+' km/h'+(fav?', Lieblingseffekt '+NAMES[+fav[0]]:'')+'.';
+  const text='Mein NOVA-'+label+': '+Math.round(r.total)+' km, '+r.n+' Fahrten'+(S.street?'':', Top '+Math.round(r.fastest?r.fastest.top:0)+' km/h')+(fav?', Lieblingseffekt '+NAMES[+fav[0]]:'')+'.';
   stShareText=text}
 let stShareText='';
 function showSlide(){
@@ -2730,7 +2732,10 @@ function blinkDemo(v){if(!(S.mode===1||S.mode===2)||!cfg.autoCancel||v<6){demoTu
 /* ================= Straßen-Sperre: nur Blinker, Warnblinker, Bremslicht – gespeichert im Roller ================= */
 let pendingStreet=null;
 const lockHint='Straßen-Sperre ist an – alle NOVA-Lichter sind aus.';
-function streetRender(){document.body.classList.toggle('locked',!!S.street);$('sLock').checked=!!S.street;
+let lastLockR=null;
+function streetRender(){document.body.classList.toggle('locked',!!S.street);
+  if(lastLockR!==!!S.street){lastLockR=!!S.street;try{renderTrips();renderStats()}catch(e){}}   // Tempo-Angaben ein-/ausblenden
+  $('sLock').checked=!!S.street;
   $('lockSub').textContent=S.street?'An: Alle NOVA-Lichter sind im Roller gesperrt – auch Blinker und Bremslicht. Bleibt so, bis du sie hier ausschaltest.':'Schaltet alle NOVA-Lichter komplett ab. Bleibt im Roller gespeichert – auch wenn die App zu ist.'}
 function fwHasLock(){if(demo||!S.fw)return true;const v=parseFloat(S.fw);return!(v<3.3)}
 function setStreet(on){on=!!on;
@@ -2761,6 +2766,7 @@ $('lockHow').onclick=()=>{const b=sheet('shLock','Straßen-Sperre ohne App');
   '<p class="hint2">Sperre an = alle NOVA-Lichter aus, auch Blinker. „Verbinden beim Öffnen“ sollte an sein, damit die App sich von selbst mit dem Roller verbindet. Die Sperre bleibt im Roller gespeichert, auch nach dem Ausschalten.</p>'};
 streetRender();
 {const r0=render;render=function(...a){const x=r0.apply(this,a);if(typeof streetRender==='function'&&document.body)streetRender();return x}}
+{const o=$('aRace').onclick;$('aRace').onclick=e=>{if(S.street){toast(lockHint);return}return o(e)}}   // Startampel braucht Lichter
 
 
 /* ---------- Start ---------- */
