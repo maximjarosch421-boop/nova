@@ -116,7 +116,7 @@ uint8_t chMap[4] = {0, 1, 2, 3};   // logisches Licht -> Ausgang
 float vCal = 1.0f;
 uint32_t pinNow = 0;
 bool liveEn = false, diagEn = false;
-bool streetLock = false;   // Straßen-Sperre: nur Blinker, Warnblinker und Bremslicht – bleibt auch ohne App bestehen
+bool streetLock = false;   // Straßen-Sperre: alle NOVA-Lichter aus (auch Blinker/Bremslicht) – bleibt auch ohne App bestehen
 
 // Laufzeit
 volatile bool connected = false;
@@ -248,7 +248,7 @@ void loadAll() {
 }
 
 void setMode(Mode m) {
-  if (streetLock && m > M_HAZARD) m = M_OFF;    // Straßen-Sperre: alles außer Blinkern bleibt aus
+  if (streetLock) m = M_OFF;                    // Straßen-Sperre: alles bleibt aus
   mode = m; modeSince = millis();
   yawAngle = 0; turned = false;
   if (m != M_DIRECT) rawTest = false;
@@ -483,7 +483,7 @@ void handleCmd(const char* raw) {
     case 'S': sleepMin = constrain(n, 0, 120); saveSettings(); lastMotion = millis(); break;
     case 'M': liveEn = n == 1; break;
     case 'E': streetLock = n == 1; saveSettings(); welcomeStart = goodbyeStart = 0;
-      if (streetLock && mode > M_HAZARD) setMode(M_OFF);
+      if (streetLock) setMode(M_OFF);
       logEv(streetLock ? "Strassen-Sperre an" : "Strassen-Sperre aus"); stateDirty = true; break;
     case 'I': diagEn = n == 1; break;
     case 'T': timerUntil = n > 0 ? millis() + (unsigned long)constrain(n, 1, 86400) * 1000UL : 0; break;
@@ -904,6 +904,7 @@ void updateLights() {
     if (fabsf(target - outCur[i]) < 0.3f) outCur[i] = target;
     float p = outCur[i] / 100.0f * br / 100.0f;
     int duty = (int)(powf(p, 1.8f) * ((1 << PWM_BITS) - 1) + 0.5f);   // Helligkeitskurve fürs Auge
+    if (streetLock) { duty = 0; outCur[i] = 0; }      // Straßen-Sperre: Ausgänge hart aus, egal was sonst läuft
     int pin = rawTest ? PINS[i] : PINS[chMap[i]];
     ledcWrite(pin, duty);
   }
@@ -980,6 +981,7 @@ void setup() {
   prefs.begin("nova", false); prefs.putBool("armSlp", false); prefs.end();
   if (wokeByMotion && armed) { alarmUntil = millis() + 30000; armedSince = 0; logEv("Alarm nach Aufwachen"); return; }
   if (wokeByMotion) return;                     // leise aufwachen, kein Lichttest
+  if (streetLock) return;                       // Straßen-Sperre: kein Lichttest, keine Startanimation
   for (int p : PINS) ledcWrite(p, (1 << PWM_BITS) - 1);
   delay(400);
   for (int p : PINS) ledcWrite(p, 0);
