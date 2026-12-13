@@ -234,7 +234,6 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .ckhead{display:flex;align-items:center;gap:12px;margin:2px 0 6px}
 .ckhead b{font:600 18px var(--disp)}
 .ckhead .pill{margin-left:auto}
-body.locked #lockCard{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
 body.locked [data-m]:not([data-m="0"]),body.locked #v-fx .card,body.locked #profs,body.locked .acts{opacity:.35}.ckhead #ckAuto+.pill{margin-left:0}
 #ckMode{width:100%;align-self:stretch;text-align:center;font:600 15px var(--disp);color:var(--mut);margin:-4px 0 8px;letter-spacing:.02em}
 #ckMode.blink{color:#ff8a1f;animation:ckb .76s steps(1) infinite}@keyframes ckb{50%{opacity:.35}}
@@ -604,10 +603,6 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
     <div class="mrow"><span class="mtag" id="mnT">Aus</span><span class="mtag brk" id="brk">Bremse</span><span class="mtag st" id="stChip">Straße</span><span class="mtag st" id="tmTag"></span></div>
   </div>
 
-  <div class="card scard" id="lockCard" style="margin-bottom:10px">
-    <div class="srow"><div class="ico"><svg class="ic"><use href="#i-shield-lock"/></svg></div><div class="stx"><b>Straßen-Sperre</b><small id="lockSub">Schaltet alle NOVA-Lichter komplett ab. Bleibt im Roller gespeichert – auch wenn die App zu ist.</small></div><div class="srt"><input type="checkbox" class="sw" id="sLock"></div></div>
-    <button class="act" id="lockHow" style="margin:2px 0 4px 52px">Ohne App auslösen (Zurücktippen)</button>
-  </div>
   <button class="bigbtn hidden" id="openSim" style="background:var(--blue);color:#fff"><svg class="ic"><use href="#i-device-desktop"/></svg><div><b id="simBigT">3D-Simulator verbinden</b><small style="color:rgba(255,255,255,.8)" id="simBigS">Deinen Roller in Echtzeit am PC sehen</small></div><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
   <div class="card hidden" id="simDrive" style="margin-bottom:10px">
     <div class="rec2"><span>Tempo im Simulator</span><b id="simKmhV">0 km/h</b></div>
@@ -856,6 +851,7 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
     <div class="srow"><div class="ico"><svg class="ic"><use href="#i-map-pin"/></svg></div><div class="stx"><b>GPS-Tacho</b><small>Geschwindigkeit und Fahrten über das GPS vom iPhone.</small></div><div class="srt"><input type="checkbox" class="sw" id="sGps"></div></div>
     <div class="srow"><div class="ico"><svg class="ic"><use href="#i-steering-wheel"/></svg></div><div class="stx"><b>Fahrmodus automatisch</b><small>Ab 8 km/h öffnet sich das Cockpit von selbst, nach 90 s Stillstand schließt es sich.</small></div><div class="srt"><input type="checkbox" class="sw" id="sAutoRide"></div></div>
     <div class="srow"><div class="ico"><svg class="ic"><use href="#i-arrow-back-up"/></svg></div><div class="stx"><b>Blinker automatisch aus</b><small>Nach dem Abbiegen (GPS-Richtung) geht der Blinker von selbst aus.</small></div><div class="srt"><input type="checkbox" class="sw" id="sAutoCancel"></div></div>
+    <div class="srow" id="lockRow"><div class="ico"><svg class="ic"><use href="#i-shield-lock"/></svg></div><div class="stx"><b>Straßen-Sperre</b><small id="lockSub">Schaltet alle NOVA-Lichter komplett ab. Bleibt im Roller gespeichert – auch wenn die App zu ist.</small><button id="lockHow" style="display:block;margin-top:6px;padding:0;background:none;border:0;color:var(--blue);font:600 13px var(--font,inherit);text-align:left;cursor:pointer">Ohne App auslösen (Zurücktippen)</button></div><div class="srt"><input type="checkbox" class="sw" id="sLock"></div></div>
     <div class="srow"><div class="ico"><svg class="ic"><use href="#i-chart-arcs"/></svg></div><div class="stx"><b>Live-Messwerte</b><small>Schräglage und G-Kraft vom Bewegungssensor.</small></div><div class="srt"><input type="checkbox" class="sw" id="sLive"></div></div>
     <div class="srow"><div class="ico"><svg class="ic"><use href="#i-parking"/></svg></div><div class="stx"><b>Parkplatz merken</b><small>Speichert den Standort beim Trennen.</small></div><div class="srt"><input type="checkbox" class="sw" id="sPark"></div></div>
   </div>
