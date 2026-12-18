@@ -14,6 +14,8 @@ final class NativeExtras {
     var chargeV = 0.0
     var names: [String] = []
     var rider = ""
+    var en = false      // App-Sprache Englisch?
+    private func L(_ de: String, _ en: String) -> String { self.en ? en : de }
 
     private var lastAlarm = false, lastCrash = false, chargeSent = false
     private var lastContent = ""
@@ -25,6 +27,7 @@ final class NativeExtras {
         chargeV = a["chargeV"] as? Double ?? 0
         names = a["names"] as? [String] ?? names
         rider = a["name"] as? String ?? ""
+        en = (a["lang"] as? String) == "en"
         if !island { endActivity() }
     }
 
@@ -39,15 +42,15 @@ final class NativeExtras {
         let pct = v > 1 ? Int((max(0, min(1, (v - 39) / (54.6 - 39))) * 100).rounded()) : 0
 
         if notify {
-            if alarm && !lastAlarm { post("Alarm!", "Dein Roller wurde bewegt.") }
-            if crash && !lastCrash { post("Sturz erkannt", "Der Warnblinker ist an. Alles okay?") }
-            if chargeV > 0, v >= chargeV, !chargeSent { chargeSent = true; post("Akku geladen", "Akku bei \(pct) % – du kannst abstecken.") }
+            if alarm && !lastAlarm { post("Alarm!", L("Dein Roller wurde bewegt.", "Your scooter was moved.")) }
+            if crash && !lastCrash { post(L("Sturz erkannt", "Crash detected"), L("Der Warnblinker ist an. Alles okay?", "Hazard lights are on. Everything okay?")) }
+            if chargeV > 0, v >= chargeV, !chargeSent { chargeSent = true; post(L("Akku geladen", "Battery charged"), L("Akku bei \(pct) % – du kannst abstecken.", "Battery at \(pct) % – you can unplug.")) }
         }
         if v < chargeV - 0.6 { chargeSent = false }
         lastAlarm = alarm; lastCrash = crash
 
         if island {
-            let name = mode >= 0 && mode < names.count ? names[mode] : "Modus \(mode)"
+            let name = mode >= 0 && mode < names.count ? names[mode] : L("Modus \(mode)", "Mode \(mode)")
             updateActivity(mode: name, modeId: mode, battery: pct, volt: v, alarm: alarm)
         }
     }
@@ -59,14 +62,14 @@ final class NativeExtras {
     /// Gibt eine Fehlermeldung zurück oder nil, wenn der Test läuft.
     func runIslandTest() -> String? {
         #if canImport(ActivityKit)
-        guard #available(iOS 16.1, *) else { return "Live-Aktivitäten gibt es erst ab iOS 16.1." }
+        guard #available(iOS 16.1, *) else { return L("Live-Aktivitäten gibt es erst ab iOS 16.1.", "Live Activities need iOS 16.1 or newer.") }
         guard ActivityAuthorizationInfo().areActivitiesEnabled else {
-            return "Live-Aktivitäten sind für NOVA aus: iPhone-Einstellungen → NOVA → Live-Aktivitäten einschalten."
+            return L("Live-Aktivitäten sind für NOVA aus: iPhone-Einstellungen → NOVA → Live-Aktivitäten einschalten.", "Live Activities are off for NOVA: iPhone Settings → NOVA → turn on Live Activities.")
         }
         testTimer?.invalidate(); endActivity()
         let steps: [(Int, String, Int, Double, Bool)] = [
-            (1, "Blinker links", 84, 52.1, false), (2, "Blinker rechts", 83, 52.0, false), (3, "Warnblinker", 82, 51.9, false),
-            (8, "Alle an", 80, 51.7, false), (21, "Knight Rider", 79, 51.6, false), (0, "Aus", 79, 51.6, true), (9, "Vorne an", 78, 51.5, false)]
+            (1, L("Blinker links", "Left turn signal"), 84, 52.1, false), (2, L("Blinker rechts", "Right turn signal"), 83, 52.0, false), (3, L("Warnblinker", "Hazard"), 82, 51.9, false),
+            (8, L("Alle an", "All on"), 80, 51.7, false), (21, "Knight Rider", 79, 51.6, false), (0, L("Aus", "Off"), 79, 51.6, true), (9, L("Vorne an", "Front on"), 78, 51.5, false)]
         var i = 0
         testTask = UIApplication.shared.beginBackgroundTask(withName: "NOVA-Test") { [weak self] in self?.stopTest() }
         let tick = { [weak self] in
@@ -81,7 +84,7 @@ final class NativeExtras {
         testTimer = Timer.scheduledTimer(withTimeInterval: 4, repeats: true) { _ in tick() }
         return nil
         #else
-        return "Live-Aktivitäten werden hier nicht unterstützt."
+        return L("Live-Aktivitäten werden hier nicht unterstützt.", "Live Activities aren’t supported here.")
         #endif
     }
     private func stopTest() {

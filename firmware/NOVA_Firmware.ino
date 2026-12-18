@@ -124,7 +124,7 @@ volatile bool stateDirty = true;
 float vbat = 0, vbatRaw = 0;
 unsigned long welcomeStart = 0, goodbyeStart = 0, alarmUntil = 0, armedSince = 0, timerUntil = 0;
 bool braking = false;
-int rcBrake = 0, rcGas = 0; uint32_t rcUntil = 0;   // Fernsteuerung aus der App (Bremse/Gas in %), gilt nur solange die App sendet
+int rcRear = 0, rcFront = 0; uint32_t rcUntil = 0;   // Regler aus der App: Rot (hinten) / Orange (vorne) in %, gilt nur solange die App sendet
 bool crash = false, hot = false;
 unsigned long tiltT = 0, uprightT = 0, lastMotion = 0, directT = 0, liveT = 0;
 uint8_t direct[4] = {0, 0, 0, 0};
@@ -503,11 +503,11 @@ void handleCmd(const char* raw) {
     case 'v':
       if (n > 20000 && n < 70000 && vbatRaw > 10) { vCal = constrain((n / 1000.0f) / vbatRaw, 0.7f, 1.3f); vbat = vbatRaw * vCal; saveSettings(); logEv("Akku abgeglichen"); }
       break;
-    case 'k': {   // k<bremse>,<gas> – Schieberegler „Gas & Bremse“; ohne neue Nachricht nach 400 ms wieder aus
+    case 'k': {   // k<rot>,<orange> – Schieberegler im Tab „Steuern“; ohne neue Nachricht nach 400 ms wieder aus
       int c = rest.indexOf(',');
-      rcBrake = constrain(rest.toInt(), 0, 100);
-      rcGas = c > 0 ? constrain(rest.substring(c + 1).toInt(), 0, 100) : 0;
-      rcUntil = (rcBrake || rcGas) ? millis() + 400 : 0;
+      rcRear = constrain(rest.toInt(), 0, 100);
+      rcFront = c > 0 ? constrain(rest.substring(c + 1).toInt(), 0, 100) : 0;
+      rcUntil = (rcRear || rcFront) ? millis() + 400 : 0;
       break; }
     case 'X': patBuf = ""; break;
     case 'Y': if (patBuf.length() + rest.length() <= MAX_STEPS * 6) patBuf += rest; break;
@@ -888,15 +888,11 @@ void updateLights() {
   if (accelFx && fwOk && (mode == M_ALLON || mode == M_FRONT)) {
     int v = 35 + (int)(constrain(gFwd / 0.3f, 0.0f, 1.0f) * 65); lv[0] = lv[1] = v;
   }
-  // Fernsteuerung: Gas hellt vorne auf (wenn vorne an ist), Bremse schaltet das Bremslicht stufenlos
+  // Regler aus der App: Rot dimmt die hinteren, Orange die vorderen Lichter direkt (blinkende Seiten blinken weiter)
   if (millis() < rcUntil) {
-    if (rcGas && (mode == M_ALLON || mode == M_FRONT)) { int v = 35 + rcGas * 65 / 100; lv[0] = max(lv[0], v); lv[1] = max(lv[1], v); }
-    if (rcBrake) {
-      bool lb = mode == M_LEFT || mode == M_HAZARD, rb = mode == M_RIGHT || mode == M_HAZARD;
-      int v = 25 + rcBrake * 75 / 100;
-      if (!lb) lv[2] = max(lv[2], v);
-      if (!rb) lv[3] = max(lv[3], v);
-    }
+    bool lb = mode == M_LEFT || mode == M_HAZARD, rb = mode == M_RIGHT || mode == M_HAZARD;
+    if (rcFront) { if (!lb) lv[0] = max(lv[0], rcFront); if (!rb) lv[1] = max(lv[1], rcFront); }
+    if (rcRear)  { if (!lb) lv[2] = max(lv[2], rcRear);  if (!rb) lv[3] = max(lv[3], rcRear); }
   }
   // Bremslicht: hinten voll, außer die Seite blinkt gerade
   if (braking) {
