@@ -1070,7 +1070,7 @@ const APP=!!window.NOVA_APP;                     // in der eigenen iPhone-App
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LANG=(()=>{try{const c=JSON.parse(localStorage.getItem('nova.cfg')||'{}');if(c.lang==='de'||c.lang==='en')return c.lang}catch(e){}return /^de/i.test(navigator.language||'')?'de':'en'})();
-const LOC=LANG==='en'?'en-GB':LOC;
+const LOC=LANG==='en'?'en-GB':'de-DE';
 const num=(x,d=0)=>{const t=Number(x).toFixed(d);return LANG==='en'?t:t.replace('.',',')};
 const enc=new TextEncoder(),dec=new TextDecoder();
 const store={get(k,d){try{const v=localStorage.getItem('nova.'+k);return v?JSON.parse(v):d}catch(e){return d}},
