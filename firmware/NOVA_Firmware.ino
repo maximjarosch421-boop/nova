@@ -72,7 +72,7 @@ static_assert(NOVA_PIN != 123456 && NOVA_PIN != 111111 && NOVA_PIN != 654321, "D
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 
-#define FW_VERSION "3.3"
+#define FW_VERSION "3.4"
 
 // ================== EINSTELLUNGEN ==================
 const char* BLE_NAME = "JoyorS5-Licht";
@@ -124,6 +124,7 @@ volatile bool stateDirty = true;
 float vbat = 0, vbatRaw = 0;
 unsigned long welcomeStart = 0, goodbyeStart = 0, alarmUntil = 0, armedSince = 0, timerUntil = 0;
 bool braking = false;
+int rcBrake = 0, rcGas = 0; uint32_t rcUntil = 0;   // Fernsteuerung aus der App (Bremse/Gas in %), gilt nur solange die App sendet
 bool crash = false, hot = false;
 unsigned long tiltT = 0, uprightT = 0, lastMotion = 0, directT = 0, liveT = 0;
 uint8_t direct[4] = {0, 0, 0, 0};
@@ -269,7 +270,7 @@ String stateJson() {
          ",\"armed\":" + b(armed) + ",\"alarm\":" + b(millis() < alarmUntil) +
          ",\"welcome\":" + b(welcomeEn) + ",\"goodbye\":" + b(goodbyeEn) +
          ",\"wel\":" + String(welStyle) + ",\"bye\":" + String(byeStyle) +
-         ",\"braking\":" + b(braking) + ",\"acc\":" + b(accelFx) + ",\"street\":" + b(streetLock) +
+         ",\"braking\":" + b(braking) + ",\"acc\":" + b(accelFx) + ",\"street\":" + b(streetLock) + ",\"rc\":" + b(millis() < rcUntil) +
          ",\"crashEn\":" + b(crashEn) + ",\"crash\":" + b(crash) + ",\"heatLim\":" + String(heatLim) +
          ",\"hot\":" + b(hot) + ",\"sleepMin\":" + String(sleepMin) + ",\"live\":" + b(liveEn) +
          ",\"lean\":" + String(lean, 1) + ",\"gF\":" + String(gFwd, 2) + ",\"gL\":" + String(gLat, 2) + ",\"rough\":" + String(rough, 2) +
@@ -502,6 +503,12 @@ void handleCmd(const char* raw) {
     case 'v':
       if (n > 20000 && n < 70000 && vbatRaw > 10) { vCal = constrain((n / 1000.0f) / vbatRaw, 0.7f, 1.3f); vbat = vbatRaw * vCal; saveSettings(); logEv("Akku abgeglichen"); }
       break;
+    case 'k': {   // k<bremse>,<gas> – Schieberegler „Gas & Bremse“; ohne neue Nachricht nach 400 ms wieder aus
+      int c = rest.indexOf(',');
+      rcBrake = constrain(rest.toInt(), 0, 100);
+      rcGas = c > 0 ? constrain(rest.substring(c + 1).toInt(), 0, 100) : 0;
+      rcUntil = (rcBrake || rcGas) ? millis() + 400 : 0;
+      break; }
     case 'X': patBuf = ""; break;
     case 'Y': if (patBuf.length() + rest.length() <= MAX_STEPS * 6) patBuf += rest; break;
     case 'Z': parsePattern(); savePattern(); if (stepCount) setMode(M_CUSTOM); break;
@@ -880,6 +887,16 @@ void updateLights() {
   // Licht reagiert aufs Gas (vorne), wenn die Lichter dauerhaft an sind
   if (accelFx && fwOk && (mode == M_ALLON || mode == M_FRONT)) {
     int v = 35 + (int)(constrain(gFwd / 0.3f, 0.0f, 1.0f) * 65); lv[0] = lv[1] = v;
+  }
+  // Fernsteuerung: Gas hellt vorne auf (wenn vorne an ist), Bremse schaltet das Bremslicht stufenlos
+  if (millis() < rcUntil) {
+    if (rcGas && (mode == M_ALLON || mode == M_FRONT)) { int v = 35 + rcGas * 65 / 100; lv[0] = max(lv[0], v); lv[1] = max(lv[1], v); }
+    if (rcBrake) {
+      bool lb = mode == M_LEFT || mode == M_HAZARD, rb = mode == M_RIGHT || mode == M_HAZARD;
+      int v = 25 + rcBrake * 75 / 100;
+      if (!lb) lv[2] = max(lv[2], v);
+      if (!rb) lv[3] = max(lv[3], v);
+    }
   }
   // Bremslicht: hinten voll, außer die Seite blinkt gerade
   if (braking) {

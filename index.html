@@ -235,6 +235,17 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radiu
 .ckhead b{font:600 18px var(--disp)}
 .ckhead .pill{margin-left:auto}
 body.locked .spd{display:none!important}
+.rcwrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;transition:opacity .2s}
+.rcwrap.off{opacity:.35;pointer-events:none}
+.rcs{position:relative;height:min(52vh,420px);border-radius:14px;background:var(--c2);border:1.5px solid var(--line);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize;transition:border-color .15s,box-shadow .15s}
+.rcs .fill{position:absolute;left:0;right:0;bottom:0;height:0%;transition:height .06s linear}
+.rcs.brake .fill{background:linear-gradient(to top,rgba(255,42,58,.85),rgba(255,42,58,.45))}
+.rcs.gas .fill{background:linear-gradient(to top,rgba(76,141,255,.9),rgba(76,141,255,.45))}
+.rcs.on.brake{border-color:#ff2a3a;box-shadow:0 0 24px rgba(255,42,58,.35)}.rcs.on.gas{border-color:var(--blue);box-shadow:0 0 24px rgba(76,141,255,.35)}
+.rcs.back .fill{transition:height .25s cubic-bezier(.2,.8,.2,1)}
+.rcl{position:absolute;left:0;right:0;top:18px;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.rcl i{font-size:22px;color:var(--mut)}.rcl b{font-size:15px}.rcl span{font:600 30px var(--disp,inherit);font-variant-numeric:tabular-nums}
+.rcinfo{text-align:center;margin:14px 4px 0}.rcinfo span{display:block;font:600 34px var(--disp,inherit);font-variant-numeric:tabular-nums}.rcinfo small{color:var(--mut);font-size:12.5px;line-height:1.45;display:block;margin-top:4px}
 body.locked .g4{grid-template-columns:repeat(2,1fr)}
 body.locked [data-m]:not([data-m="0"]),body.locked #v-fx .card,body.locked #profs,body.locked .acts{opacity:.35}.ckhead #ckAuto+.pill{margin-left:0}
 #ckMode{width:100%;align-self:stretch;text-align:center;font:600 15px var(--disp);color:var(--mut);margin:-4px 0 8px;letter-spacing:.02em}
@@ -691,6 +702,16 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
 </section>
 
 <!-- ================= STATS ================= -->
+<section class="view" id="v-rc">
+  <div class="ptitle"><small>Fernsteuerung</small><h1>Gas &amp; Bremse</h1></div>
+  <div class="card scard"><div class="srow"><div class="ico"><svg class="ic"><use href="#i-steering-wheel"/></svg></div><div class="stx"><b>Fernsteuerung aktivieren</b><small id="rcSub">Regler gedrückt halten – loslassen setzt sofort auf 0.</small></div><div class="srt"><input type="checkbox" class="sw" id="sRc"></div></div></div>
+  <div class="rcwrap" id="rcWrap">
+    <div class="rcs brake" id="rcB"><i class="fill"></i><div class="rcl"><svg class="ic"><use href="#i-hand-stop"/></svg><b>Bremse</b><span id="rcBv">0 %</span></div></div>
+    <div class="rcs gas" id="rcG"><i class="fill"></i><div class="rcl"><svg class="ic"><use href="#i-gauge"/></svg><b>Gas</b><span id="rcGv">0 %</span></div></div>
+  </div>
+  <div class="rcinfo"><span id="rcSpd">–</span><small id="rcWhere">Gas wirkt im 3D-Simulator und hellt das Vorderlicht auf, wenn es an ist. Bremse schaltet das Bremslicht.</small></div>
+</section>
+
 <section class="view" id="v-stats">
   <div class="ptitle"><small>Fahrten & Sensoren</small><h1>Stats</h1></div>
   <button class="bigbtn" id="openWrap"><svg class="ic"><use href="#i-confetti"/></svg><div><b>Dein Rückblick</b><small>Monat, Jahr oder alles – wie Wrapped</small></div><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
@@ -1020,6 +1041,7 @@ input[type=range]::-webkit-slider-runnable-track{border-radius:2px}
 <nav class="tabbar"><span class="tabind" id="tabind"></span>
   <button class="act" data-v="dash"><span class="o"><svg class="ic"><use href="#i-bulb"/></svg></span>Licht</button>
   <button data-v="fx"><span class="o"><svg class="ic"><use href="#i-sparkles"/></svg></span>Effekte</button>
+  <button data-v="rc"><span class="o"><svg class="ic"><use href="#i-steering-wheel"/></svg></span>Steuern</button>
   <button data-v="stats"><span class="o"><svg class="ic"><use href="#i-chart-bar"/></svg></span>Stats</button>
   <button data-v="set"><span class="o"><svg class="ic"><use href="#i-settings"/></svg></span>Mehr</button>
 </nav>
@@ -1191,6 +1213,7 @@ function frame(now){
   if(L===null){if(!cmd)setMode(0);L=[0,0,0,0]}
   L=L.slice();
   if(S.braking){if(!(S.mode===1||S.mode===3))L[2]=1;if(!(S.mode===2||S.mode===3))L[3]=1}
+  if(typeof rcOver==='function')L=rcOver(L);
   if(S.alarm){const o=now%300<150?1:0;L=[o,o,o,o]}
   const k=.25+.75*S.bright/100,dt=frame.t?now-frame.t:0;frame.t=now;
   let tau=(S.fade||0)/3;if([6,11,16,19,20,24].includes(S.mode)||S.alarm)tau/=4;
@@ -2767,6 +2790,48 @@ $('lockHow').onclick=()=>{const b=sheet('shLock','Straßen-Sperre ohne App');
 streetRender();
 {const r0=render;render=function(...a){const x=r0.apply(this,a);if(typeof streetRender==='function'&&document.body)streetRender();return x}}
 {const o=$('aRace').onclick;$('aRace').onclick=e=>{if(S.street){toast(lockHint);return}return o(e)}}   // Startampel braucht Lichter
+
+/* ================= Gas & Bremse: Fernsteuerung mit zwei Schiebereglern ================= */
+const rc={on:false,b:0,g:0,sentZero:true,last:0,v:0};
+function rcFwOk(){if(demo||!S.fw)return true;return!(parseFloat(S.fw)<3.4)}
+function rcRender(){$('sRc').checked=rc.on;$('rcWrap').classList.toggle('off',!rc.on);
+  $('rcBv').textContent=Math.round(rc.b*100)+' %';$('rcGv').textContent=Math.round(rc.g*100)+' %';
+  $('rcB').querySelector('.fill').style.height=rc.b*100+'%';$('rcG').querySelector('.fill').style.height=rc.g*100+'%';
+  $('rcB').classList.toggle('on',rc.b>0);$('rcG').classList.toggle('on',rc.g>0)}
+$('sRc').onchange=()=>{rc.on=$('sRc').checked;
+  if(rc.on&&cmd&&!rcFwOk()){toast('Dafür braucht der Roller Firmware 3.4 (Mehr → Firmware-Update).');rc.on=false}
+  if(!rc.on){rc.b=rc.g=0}rcRender()};
+// Regler: Finger-Position von unten = Prozent; loslassen setzt auf 0 (Totmann)
+function rcSlider(el,key){let id=null,lastStep=0;
+  const set=e=>{const r=el.getBoundingClientRect();const v=Math.max(0,Math.min(1,(r.bottom-e.clientY)/r.height));
+    const step=Math.floor(v*4);if(step!==lastStep){lastStep=step;vib(step===4?15:6)}rc[key]=v<0.02?0:v;rcRender()};
+  el.addEventListener('pointerdown',e=>{if(!rc.on)return;id=e.pointerId;el.setPointerCapture(id);el.classList.remove('back');set(e)});
+  el.addEventListener('pointermove',e=>{if(e.pointerId===id)set(e)});
+  const up=e=>{if(e.pointerId!==id)return;id=null;lastStep=0;el.classList.add('back');rc[key]=0;rcRender()};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+rcSlider($('rcB'),'b');rcSlider($('rcG'),'g');
+// Vorschau in der App (und damit im Simulator): Bremslicht stufenlos, Vorderlicht hellt beim Gas auf
+function rcOver(L){if(!rc.on||S.street)return L;
+  if(rc.g>0&&(S.mode===8||S.mode===9)){const v=.35+.65*rc.g;L[0]=Math.max(L[0],v);L[1]=Math.max(L[1],v)}
+  if(rc.b>0){const v=.25+.75*rc.b;if(!(S.mode===1||S.mode===3))L[2]=Math.max(L[2],v);if(!(S.mode===2||S.mode===3))L[3]=Math.max(L[3],v)}
+  return L}
+// alle 50 ms: an den Roller senden (10× pro Sekunde), in der Demo Tempo berechnen
+setInterval(()=>{const now=Date.now(),dt=.05;
+  if(cmd&&rc.on&&!S.street&&now-rc.last>=100){
+    const b=Math.round(rc.b*100),g=Math.round(rc.g*100);
+    if(b||g){send('k'+b+','+g);rc.sentZero=false;rc.last=now}else if(!rc.sentZero){send('k0,0');rc.sentZero=true;rc.last=now}}
+  if(demo){ // einfache Fahrphysik: Gas beschleunigt (bis 45 km/h), Bremse und Rollwiderstand bremsen
+    const g=rc.on?rc.g:0,b=rc.on?rc.b:0;
+    const acc=g*14*(1-rc.v/45)-b*30-(rc.v>0?0.8+rc.v*0.02:0);
+    const nv=Math.max(0,Math.min(45,rc.v+acc*dt));
+    if(rc.on||rc.v>0){rc.v=nv;if(typeof setSimKmh==='function'&&(rc.on||Math.round(nv)!==simKmh))setSimKmh(rc.v)}}
+  const shown=demo?Math.round(rc.v):Math.round(curSpd||0);
+  $('rcSpd').textContent=S.street?'':shown+' km/h';
+  $('rcWhere').textContent=S.street?'Straßen-Sperre ist an – Bremslicht und Gas-Licht bleiben aus.':
+    demo?(typeof sim!=='undefined'&&sim?'Demo: Der Roller im 3D-Simulator fährt mit. Bremse = Bremslicht.':'Demo: Tempo wird simuliert – verbinde den 3D-Simulator, um ihn fahren zu sehen.'):
+    'Bremse schaltet das Bremslicht. Gas hellt das Vorderlicht auf, wenn es an ist. Den Motor steuert NOVA nicht.'},50);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(rc.b||rc.g)){rc.b=rc.g=0;rcRender()}});
+rcRender();
 
 
 /* ---------- Start ---------- */
